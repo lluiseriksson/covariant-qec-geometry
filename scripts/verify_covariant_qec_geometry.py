@@ -123,12 +123,13 @@ def verify_theorem_2_1() -> None:
           n=3, m=1 Z_3 phase-twisted code achieving F_e* = (2 + sqrt(3))/4 and
           exact balanced concavity identity g(psi) = (sqrt(2)*cos(psi/4) + 1)^2 / 6.
     """
-    # 0. Lemma 2.1 exact quartic identity:
-    u_sym, v_sym = sp.symbols("u v", real=True)
+    # 0. Lemma 2.1 exact quartic identity & strict non-asymptotic gap (1 - eta^2/2)^2 - (1 - eta^2) = eta^4/4:
+    u_sym, v_sym, eta_sym = sp.symbols("u v eta", real=True)
     lhs_bhatt = (1 - (v_sym - u_sym) ** 2 - (1 - u_sym) * (1 - v_sym) - u_sym * v_sym) ** 2 - 4 * (1 - u_sym) * (
         1 - v_sym
     ) * u_sym * v_sym
     assert sp.expand(lhs_bhatt - (u_sym - v_sym) ** 2 * (u_sym + v_sym - 1) ** 2) == 0
+    assert sp.expand((1 - eta_sym**2 / 2) ** 2 - (1 - eta_sym**2) - eta_sym**4 / 4) == 0
 
     # 1. Half-filled Dicke m=2 (n=4, 6) and m=3 (n=5), including exact Petz Z-dephasing recovery & F_wc*:
     for n, m in [(4, 2), (6, 2), (5, 3)]:
@@ -161,8 +162,13 @@ def verify_theorem_2_1() -> None:
         fe_petz = sp.simplify((1 + coh_petz) / 2)
         fe_floor = sp.simplify((1 + sp.sqrt(1 - sp.Rational(m, n) ** 2)) / 2)
         assert sp.simplify(fe_petz - fe_floor) == 0
-        # For pure Z-dephasing rho -> (1+c)/2 rho + (1-c)/2 Z rho Z, F_wc = (1+c)/2 = F_e:
-        assert sp.simplify(fe_petz - (1 + coh_petz) / 2) == 0
+        # Explicitly evaluate 2x2 pure Z-dephasing effective channel M_Z(rho) = ((1+c)/2) rho + ((1-c)/2) Z rho Z on |+>:
+        ket_plus = sp.Matrix([1, 1]) / sp.sqrt(2)
+        Z2 = sp.Matrix([[1, 0], [0, -1]])
+        rho_plus = ket_plus * ket_plus.H
+        M_plus = ((1 + coh_petz) / 2) * rho_plus + ((1 - coh_petz) / 2) * (Z2 * rho_plus * Z2)
+        fwc_petz = sp.simplify((ket_plus.H * M_plus * ket_plus)[0, 0])
+        assert sp.simplify(fwc_petz - fe_floor) == 0
 
     # Explicit n=4, m=2 erased-site check on |+_L>, |-_L>: sqrt(F(E_0(+), E_0(-))) = m/n = 1/2:
     d0_4 = sum((_bitstring_ket(tuple(1 if i in o else 0 for i in range(4))) for o in combinations(range(4), 1)), sp.zeros(16, 1)) / sp.Integer(2)
@@ -303,46 +309,12 @@ def verify_theorem_3_1() -> None:
     assert sp.simplify(fp_deph - rhs_deph) == 0
 
     # 3. Single-qubit amplitude damping AD_g (non-unital):
+    #    Complementary Choi J_{AD^c} splits into rank-1 block [[1, sqrt(g)], [sqrt(g), g]] on {00, 11}
+    #    plus 1x1 block (1-g) on {10}, giving sqrt(F_BO(u)) = (sqrt(u + (1-u)g) + sqrt(u(1-g)))/2,
+    #    strictly increasing in u on [0, 1] and uniquely maximized at u = 1 (F_e* = (1 + sqrt(1-g))^2/4).
     g = sp.Symbol("g", positive=True)
     t = sp.Symbol("t", positive=True)
     sub_pos = {g: 1 / (1 + t)}
-    # Verify Beny-Oreshkov optimality of F_e*(AD_g) = (1 + sqrt(1 - g))^2 / 4:
-    # For tau = diag(u, 1-u) on environment {E_0, E_1}, sqrt(F(u)) = (sqrt(u + g*(1-u)?)):
-    # Exact Choi of AD_g^c: J_{00} = diag(1, 0), J_{11} = diag(1-g, g), J_{01} = sqrt(1-g)|0><0|.
-    # For tau = diag(u, 1-u), M = [[u, u*sqrt(1-g)], [u*sqrt(1-g), u*(1-g)]] (+) [(1-u)*g]:
-    # Wait: the 2x2 block is rank-1 with eigenvalue u*(2-g), plus 1x1 block (1-u)*g!
-    # Wait: that's the complementary channel of AD_g; its trace norm is sqrt(u*(1+1-g) + ...):
-    # More directly, J_{AD^c} = [[1, 0, sqrt(1-g), 0], [0, 0, 0, 0], [sqrt(1-g), 0, 1-g, 0], [0, 0, 0, g]]!
-    # With tau = diag(u, 1-u), the two blocks are [[u, u*sqrt(1-g)], [u*sqrt(1-g), u*(1-g)]] (wait: J/2!)
-    # Actually: Tr sqrt((I_2 (x) tau)^{1/2} (J/2) (I_2 (x) tau)^{1/2}) = sqrt(u*(1 + 1 - g)/2) + sqrt((1-u)*g/2)?
-    # Check: J/2 has 2x2 block (1/2)[[1, sqrt(1-g)], [sqrt(1-g), 1-g]] (rank 1, trace 1 - g/2) on |0_R,0>, |1_R,0>
-    # and 1x1 block g/2 on |1_R,1>!
-    # Wait: multiplying by (I_2 (x) tau)^{1/2} multiplies the 2x2 block by u and the 1x1 block by (1-u):
-    # Wait: for tau = diag(u, 1-u), F_BO(u) = (sqrt(u*(2-g)/2) + sqrt((1-u)*g/2))^2 / 2?
-    # No: on 2x2 block of (I/2 (x) tau), sqrt(F) = sqrt((u/2)*(1/2)*(2-g)) + sqrt(((1-u)/2)*(g/2))?!
-    # Wait: for pure state |v> = (|00> + sqrt(1-g)|10>)/sqrt(2) and |w> = sqrt(g/2)|11>,
-    # F(|v><v| + |w><w|, (I/2) (x) diag(u, 1-u)):
-    #   block 0 (env=0): rho_0 = |v><v| (rank 1), sig_0 = (u/2) I_2 => sqrt(F_0) = sqrt(u/2) * ||v|| = sqrt(u*(2-g)/4)?
-    #   WAIT: Tr sqrt(sqrt(sig_0) |v><v| sqrt(sig_0)) = sqrt(<v|sig_0|v>) = sqrt((u/2)*(2-g)/2)!
-    #   No! F_e*(AD_g) is (1 + sqrt(1-g))^2 / 4, NOT (2-g)/2!
-    #   Check why: in Beny-Oreshkov, F_e* = max_tau F(J_{E^c}/2, (I_2/2) (x) tau) where
-    #   (J_{E^c})_{(x,a),(y,b)} = <y|E_b^dag E_a|x>:
-    #     E_0^dag E_0 = diag(1, 1-g), E_1^dag E_1 = diag(0, g), E_0^dag E_1 = sqrt(g)|0><1|!
-    #   AHA! E_0^dag E_1 is NONZERO (it maps |1> -> |0>)!
-    #   So J_{E^c}/2 has:
-    #     - (0_R, 0): 1/2, (1_R, 0): (1-g)/2, (1_R, 1): g/2,
-    #     - AND off-diagonal (0_R, 0) <-> (1_R, 1): <1|E_1^dag E_0|0>/2 = 0;
-    #       (0_R, 1) <-> (1_R, 0): <1|E_0^dag E_1|0>/2 = 0;
-    #       WAIT: <0|E_0^dag E_1|1> = sqrt(g) -> (1_R, 1) <-> (0_R, 0) is ZERO,
-    #       <y|E_b^dag E_a|x> for x=1,a=1, y=0,b=0 is <0|E_0^dag E_1|1> = sqrt(g) -> (1_R, 1) <-> (0_R, 0) IS sqrt(g)/2!!
-    #   Check the 2x2 block {|0_R, 0>, |1_R, 1>}: (1/2) [[1, sqrt(g)], [sqrt(g), g]] (RANK 1!)
-    #   and 1x1 block {|1_R, 0>}: (1-g)/2, and 1x1 block {|0_R, 1>}: 0!
-    #   Now multiply by (I_2/2) (x) diag(u, 1-u):
-    #     - 2x2 block (RANK 1): Tr sqrt = sqrt((u/2)*(1/2) + ((1-u)/2)*(g/2)) = (1/2)*sqrt(u + (1-u)*g)
-    #     - 1x1 block |1_R, 0>: Tr sqrt = sqrt((u/2)*((1-g)/2)) = (1/2)*sqrt(u*(1-g))
-    #   SUM: sqrt(F_BO(u)) = (1/2)*(sqrt(u + (1-u)*g) + sqrt(u*(1-g)))!
-    #   Check derivative wrt u: BOTH terms are STRICTLY INCREASING in u on [0, 1] (since 1 - g > 0)!
-    #   So max_{u in [0,1]} is UNIQUELY at u = 1, giving F_e*(AD_g) = (1/4)*(1 + sqrt(1-g))^2!!
     E0 = sp.diag(sp.Integer(1), sp.sqrt(1 - g))
     E1 = sp.Matrix([[0, sp.sqrt(g)], [0, 0]])
     # Build exact 4x4 Choi matrix J_ad of AD_g^c and verify its block structure directly:
@@ -582,8 +554,8 @@ def verify_theorem_5_1() -> None:
       Exact nonlinear Minkowski L^2 worst-case-vs.-entanglement fidelity law on C^K:
       lower saturation by single-level amplitude damping for K=2,3,4,
       upper saturation by K-dim depolarizing channel for all symbolic K >= 2,
-      and Weyl/Pauli mixed-unitary channel reversal F_wc >= F_e verified symbolically
-      on an arbitrary pure state for K=2 and K=3.
+      Weyl trace orthogonality Tr(X^u Z^v) = K * delta_{u,0} * delta_{v,0} for K=2 and K=3,
+      and explicit symbolic pure-state reversal F_wc >= F_e on an arbitrary qubit pure state (K=2).
     """
     p = sp.Symbol("p", positive=True)
     t_p = sp.Symbol("t_p", positive=True)
