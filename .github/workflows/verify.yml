@@ -1,0 +1,41 @@
+name: Verify Lean 4 & Exact Symbolic Suite
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Elan & Lean 4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Build & Axiom-Audit Lean 4.36.0 Formalization
+        working-directory: lean
+        run: |
+          lake build
+          lean -DwarningAsError=true CovariantQECGeometry.lean
+          lake env lean AuditAxioms.lean | tee axioms.txt
+          COUNT=$(grep -c "^'CovariantQECGeometry\." axioms.txt)
+          echo "Verified $COUNT theorems."
+          test "$COUNT" -eq 26
+          ! grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.txt
+
+      - name: Set up Python & Run Zero-Float SymPy Suite
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Dependencies & Run Pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install sympy pytest
+          python scripts/verify_covariant_qec_geometry.py
+          pytest -v tests/test_covariant_qec_geometry.py

@@ -1,0 +1,764 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+
+\renewcommand{\UrlFont}{\small\ttfamily}
+\DeclareUrlCommand{\code}{}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+\newcommand{\ketbra}[2]{\lvert #1 \rangle\!\langle #2 \rvert}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cO}{\mathcal{O}}
+
+\title{\textbf{Exact Covariant Quantum Error-Correction and Approximate Knill--Laflamme Geometry}}
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \href{mailto:editor@airr.science}{editor@airr.science}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish five exact, non-asymptotic theorems characterizing the sharp fidelity geometry of covariant and approximate quantum error-correcting codes.
+First, for any $n$-subsystem $U(1)$-covariant code with arbitrary local dimensions and erasure weights $p_i>0$, binary-POVM Uhlmann data processing, an exact binary Bhattacharyya inequality, Cauchy--Schwarz, and Jensen's inequality yield the universal non-asymptotic entanglement-infidelity floor $1 - F_{e,\mathrm{ext}}^* \ge \tfrac{1 - \sqrt{1 - \eta^2}}{2}$ (strictly stronger than $\varepsilon_{\mathrm{EA}}^* \ge \eta/2$ for all $\eta \in (0,1]$) and worst-case floor $1 - F_{\mathrm{wc}}^* \ge \tfrac{1 - \sqrt{1 - \eta^2}}{3}$.
+For uniform single-qubit erasure we resolve the complete finite-$n$ phase diagram: half-filled Dicke codes saturate the bound exactly for every charge gap $m \ge 2$ ($n \equiv m \pmod 2$), whereas for $m = 1$ untwisted adjacent Dicke codes suffer a non-vanishing infidelity plateau $(5 - 2\sqrt{2})/8 \approx 0.2714$.
+Partitioning weight-$(k+1)$ bitstrings into Catalan-many ($C_k = \tfrac{1}{k+1}\binom{2k}{k}$) free $\ZZ_n$-orbits produces a purely real $\pm 1$ Catalan-orbit code that saturates the universal floor with exact equality for every odd $n = 2k+1 \ge 5$ ($C_k \ge 2$), while at $n = 3$ ($C_1 = 1 < 2$) a phase-obstruction and concavity proof establishes the exact balanced optimum $F_e^* = \tfrac{2+\sqrt{3}}{4}$, strictly below the universal floor.
+Second, using sandwiched R\'enyi-$2$ data processing on Bell-basis measurements, we prove the exact finite-dimensional refinement of the Barnum--Knill Petz near-optimality law, $F_e(\cR_P \circ \cE) \ge (F_e^*)^2 + (1 - F_e^*)^2/(K^2 - 1)$, valid for every unital or non-unital channel on $\CC^K$ and saturated identically by $K$-dimensional depolarizing channels (and tightened to denominator $K - 1$ for dephasing channels).
+Third, on the $4$-qubit Leung--Nielsen--Chuang--Yamamoto (LNCY) amplitude-damping code, we obtain the exact all-$\gamma$ Petz infidelity $1 - F_e^{\mathrm{Petz}}(\gamma) = \tfrac{7}{4}\gamma^2 + (1 - \tfrac{1}{\sqrt{2}})\gamma^3 + O(\gamma^4)$, construct an explicit CPTP syndrome decoder attaining $\tfrac{5}{4}\gamma^2 - \tfrac{1}{16}\gamma^4 + O(\gamma^5)$, and prove via a $16$-block B\'eny--Oreshkov sum-of-squares dual bound that $1 - F_e^*(\mathrm{LNCY}_\gamma) = \tfrac{5}{4}\gamma^2 + O(\gamma^3)$, establishing the exact asymptotic Petz-to-optimal infidelity ratio $\tfrac{7}{5}$.
+Fourth, Minkowski's $L^2$ inequality yields the sharp nonlinear worst-case-vs.-entanglement law $(K\sqrt{F_e} - (K-1))_+^2 \le F_{\mathrm{wc}} \le \tfrac{K F_e + 1}{K + 1}$, strictly tighter than $\varepsilon_{\mathrm{wc}} \le K\varepsilon_e$ and saturated at both endpoints for every $K \ge 2$.
+Fifth, for reference-frame-assisted $U(1)$-covariant codes, we prove an exact catalysis no-go ($\delta_{\mathrm{ref}} = 0$ gives zero improvement) and exact saturation of the disturbance threshold $\delta_{\mathrm{ref}} = \Delta T_L/\Delta T_R$ at $F_e^* = 1$ for all $(M,m)$.
+All algebraic, combinatorial, and sum-of-squares certificates are formally verified in standalone zero-Mathlib Lean~4.36.0 ($26/26$ axiom-audited theorems, zero \texttt{sorry}) alongside an AST-audited zero-float SymPy suite.
+\end{abstract}
+
+\section{Introduction}
+
+The tension between continuous symmetries and quantum error correction (QEC) is anchored by the Eastin--Knill no-go theorem~\cite{EastinKnill2009}, which rules out exact finite-dimensional QEC codes supporting a universal transversal gate set.
+Over the past decade, quantitative versions of this obstruction have connected covariant QEC to quantum metrology, resource theories of asymmetry, and holographic bulk reconstruction~\cite{Faist2020,WoodsAlhambra2020,KubicaDD2021,ZhouLiuJiang2021,LiuZhou2023}.
+In parallel, the general theory of approximate QEC (AQEC)---initiated by the $4$-qubit amplitude-damping code of Leung, Nielsen, Chuang, and Yamamoto (LNCY)~\cite{Leung1997} and developed through the Petz transpose recovery~\cite{Petz1986,BarnumKnill2002,NgMandayam2010} and complementary-channel duality~\cite{BenyOreshkov2010}---governs how closely near-optimal decoders approach the fundamental fidelity ceiling and how entanglement fidelity~\cite{Schumacher1996} relates to average and worst-case fidelity~\cite{Horodecki1999}.
+
+Despite this rich literature, five sharp finite-dimensional geometric questions remained unresolved at the level of exact non-asymptotic equalities:
+\begin{enumerate}
+\item \emph{Exact finite-$n$ covariant erasure geometry and the $m = 1$ phase transition.}
+Asymptotic covariant QEC bounds such as $\varepsilon_{\mathrm{EA}} \gtrsim \Delta T_L/(2n\Delta T)$~\cite{Faist2020,ZhouLiuJiang2021} drop higher-order curvature terms in $\eta$ and do not distinguish charge-gap regimes $m \ge 2$ from the adjacent-weight regime $m = 1$, where untwisted Dicke codes fail catastrophically while cyclic-orbit codes can cancel single-qubit coherence leakage.
+\item \emph{Exact finite-$K$ Barnum--Knill Petz near-optimality.}
+The classic Barnum--Knill bound $F_e(\cR_P \circ \cE) \ge (F_e^*)^2$~\cite{BarnumKnill2002} ignores the code dimension $K$; at the completely depolarizing limit $F_e^* = 1/K^2$, the Petz map still attains $1/K^2$ rather than $1/K^4$, leaving an exact finite-$K$ quadratic correction uncharacterized for general (including non-unital) channels.
+\item \emph{Exact Petz-vs.-optimal separation on the $4$-qubit LNCY code.}
+Although LNCY~\cite{Leung1997} is the canonical benchmark for AQEC under amplitude damping and its transpose-channel performance has been studied numerically~\cite{NgMandayam2010}, neither the exact all-$\gamma$ Petz infidelity nor a closed-form optimal-vs.-Petz asymptotic ratio with a matching dual upper bound was previously established.
+\item \emph{Exact worst-case-vs.-entanglement fidelity envelope on $\CC^K$.}
+Linear comparisons $\varepsilon_{\mathrm{wc}} \le K\varepsilon_e$ are loose for all $\varepsilon_e > 0$ and fail to capture the exact lower boundary of the achievable $(F_e, F_{\mathrm{wc}})$ region over all CPTP channels on $\CC^K$.
+\item \emph{Exact catalysis no-go and reference-frame disturbance saturation.}
+Clock and reference-frame schemes~\cite{WoodsAlhambra2020} circumvent Eastin--Knill by consuming asymmetry, but the exact trade-off between single-subsystem erasure infidelity and reference-register trace-distance disturbance $\delta_{\mathrm{ref}}$, including whether coherent catalysis ($\delta_{\mathrm{ref}} = 0$) can yield any gain at all, lacked an exact non-asymptotic floor and matching finite-size saturating family.
+\end{enumerate}
+
+Table~\ref{tab:master_summary} summarizes the five master theorems proved in Sections~\ref{sec:eastin_knill}--\ref{sec:catalysis} and cross-references each theorem with its standalone Lean~4.36.0 and zero-float SymPy verification artifacts.
+
+\begin{table}[t]
+\centering
+\caption{Summary of the five exact theorems, saturating constructions, and machine-checked verification artifacts.}
+\label{tab:master_summary}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{5.55cm}>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}p{3.95cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Exact Law / Sharp Boundary} & \textbf{Exact Saturation / Separation} & \textbf{Formal Audit (Lean / SymPy)} \\
+\midrule
+Thm~\ref{thm:eastin_knill} & $1 - F_{e,\mathrm{ext}}^* \ge \frac{1 - \sqrt{1 - \eta^2}}{2}$, $1 - F_{\mathrm{wc}}^* \ge \frac{1 - \sqrt{1 - \eta^2}}{3}$ & Dicke ($m \ge 2$); real $\pm 1$ Catalan-orbit ($m=1$, odd $n \ge 5$, $C_k \ge 2$); $n=3$ balanced opt.\ $\frac{2+\sqrt{3}}{4}$ & Thms 1--8 (\code{bhattacharyya_*}, \code{catalan_*}, \code{n3_*}); \code{verify_theorem_2_1} \\
+Thm~\ref{thm:barnum_knill} & $F_e(\cR_P \circ \cE) \ge (F_e^*)^2 + \frac{(1 - F_e^*)^2}{K^2 - 1}$ (all CPTP, unital or non-unital); denom.\ $K-1$ for dephasing & Exact for all $K \ge 2$ on depolarizing \& dephasing; qubit $\mathrm{AD}_\gamma$ ratio $\to 2$ & Thms 9--13 (\code{barnum_knill_*}, \code{qubit_amplitude_*}); \code{verify_theorem_3_1} \\
+Thm~\ref{thm:lncy} & LNCY $4$-qubit: $1 - F_e^{\mathrm{Petz}} = \frac{7}{4}\gamma^2 + (1 - \frac{1}{\sqrt{2}})\gamma^3 + O(\gamma^4)$ vs.\ $1 - F_e^* = \frac{5}{4}\gamma^2 + O(\gamma^3)$ & Explicit CPTP $\cR_{\mathrm{LNCY}}$ gives $\frac{5}{4}\gamma^2 - \frac{1}{16}\gamma^4$; exact ratio $\frac{7}{5}$; beats qubit for $\gamma < \frac{2}{5}$ & Thms 14--18 (\code{lncy_*}); \code{verify_theorem_4_1} \\
+Thm~\ref{thm:minkowski} & $(K\sqrt{F_e} - (K-1))_+^2 \le F_{\mathrm{wc}} \le \frac{K F_e + 1}{K + 1}$ (strictly tighter than $\varepsilon_{\mathrm{wc}} \le K\varepsilon_e$) & Lower: single-level $\mathrm{AD}_p$; upper: $K$-dim depolarizing; Pauli channels reverse to $F_{\mathrm{wc}} \ge F_e$ & Thms 19--22 (\code{minkowski_*}, \code{single_level_*}, \code{horodecki_*}); \code{verify_theorem_5_1} \\
+Thm~\ref{thm:catalysis} & $\eta_{\mathrm{ref}} = \frac{(\Delta T_L - \Delta T_R \delta_{\mathrm{ref}})_+}{\sqrt{\sum_i (\Delta T_i)^2/p_i}}$; exact catalysis no-go at $\delta_{\mathrm{ref}} = 0$ & Exact $F_e^* = 1$ at $\delta_{\mathrm{ref}} = \frac{m}{M}$ via $2M$-qubit Dicke superposition ($2 \le m \le M-2$) \& $4$-qubit code ($m = M$) & Thms 23--26 (\code{catalytic_*}, \code{dicke_reference_*}, \code{four_qubit_*}); \code{verify_theorem_6_1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Notation and fidelity conventions.}
+For a quantum code specified by an isometry $V : \CC^K \to \cH_S$ ($K \ge 2$) and a noise channel $\cE : \cL(\cH_S) \to \cL(\cH_B)$, write $\cE_V(\rho) := \cE(V \rho V^\dagger)$ and let $\ket{\Phi_K} := \frac{1}{\sqrt{K}}\sum_{x=0}^{K-1}\ket{x}_R\ket{x}_L$ be the maximally entangled state on $\CC^K_R \otimes \CC^K_L$.
+For any CPTP recovery $\cR : \cL(\cH_B) \to \cL(\CC^K)$ and effective channel $\cM := \cR \circ \cE_V$, we use the squared Uhlmann fidelity~\cite{Uhlmann1976} $F(\rho, \sigma) := \bigl(\Tr\sqrt{\sqrt{\sigma}\,\rho\,\sqrt{\sigma}}\bigr)^2$, the entanglement fidelity~\cite{Schumacher1996}
+\[
+F_e(\cM) := \bra{\Phi_K}(\mathrm{id}_R \otimes \cM)(\ketbra{\Phi_K}{\Phi_K})\ket{\Phi_K}
+= \frac{1}{K^2}\sum_j \lvert \Tr(M_j) \rvert^2
+\]
+for any Kraus representation $\cM(\rho) = \sum_j M_j \rho M_j^\dagger$, the worst-case pure-state fidelity $F_{\mathrm{wc}}(\cM) := \min_{\ket{\psi} \in \CC^K, \norm{\psi}=1} \bra{\psi}\cM(\ketbra{\psi}{\psi})\ket{\psi}$, the Haar-average fidelity $F_{\mathrm{avg}}(\cM) = \frac{K F_e(\cM) + 1}{K + 1}$~\cite{Horodecki1999}, and the optimal recovery fidelities $F_e^*(\cE_V) := \max_{\cR} F_e(\cR \circ \cE_V)$ and $F_{\mathrm{wc}}^*(\cE_V) := \max_{\cR} F_{\mathrm{wc}}(\cR \circ \cE_V)$.
+For an erasure channel $\cE_{\mathrm{er}}(\sigma) = \sum_{i=1}^n p_i \ketbra{i}{i}_F \otimes \Tr_i(\sigma)$ with known erasure flag $F$ and probabilities $p_i > 0$ ($\sum_{i=1}^n p_i = 1$), the entanglement fidelity is $F_e^*(\cE_{\mathrm{er}} \circ \mathcal{V}) = \sum_{i=1}^n p_i F_e^*(\mathcal{E}_i)$ where $\mathcal{E}_i(\rho) := \Tr_i(V\rho V^\dagger)$.
+For a $K$-dimensional code with logical generator $T_L = \sum_a \lambda_a \ketbra{a}{a}$ (eigenvalues $\lambda_{\min} < \lambda_{\max}$, spread $\Delta T_L := \lambda_{\max} - \lambda_{\min} > 0$), we also consider the extremal-pair entanglement fidelity $F_{e,\mathrm{ext}}^*$, defined as the optimal entanglement fidelity restricted to the two-dimensional extremal logical subspace $\mathrm{span}\{\ket{\lambda_{\min}}, \ket{\lambda_{\max}}\}$ (which coincides identically with $F_e^*$ whenever $K = 2$).
+The Petz transpose recovery map~\cite{Petz1986,BarnumKnill2002} with respect to the maximally mixed code state $\pi_K := I_K/K$ is defined on $\mathrm{supp}(\sigma_B)$, $\sigma_B := \cE_V(\pi_K)$, by
+\[
+\cR_P(Y) := \frac{1}{K}\,\cE_V^\dagger\bigl(\sigma_B^{-1/2} Y \sigma_B^{-1/2}\bigr) + \Tr\bigl((I - \Pi_{\sigma_B}) Y\bigr)\,\pi_K.
+\]
+
+\section{Exact Non-Asymptotic Eastin--Knill Law and the Catalan-Orbit Phase Diagram}
+\label{sec:eastin_knill}
+
+Let $\cH_S = \bigotimes_{i=1}^n \cH_i$ with arbitrary local dimensions $d_i \ge 2$ and local Hermitian generators $T_i \in \cL(\cH_i)$ of spectral spread $\Delta T_i := \lambda_{\max}(T_i) - \lambda_{\min}(T_i) > 0$.
+A code isometry $V : \CC^K \to \cH_S$ ($K \ge 2$) is $U(1)$-covariant with respect to $T_S := \sum_{i=1}^n T_i$ and logical generator $T_L \in \cL(\CC^K)$ ($\Delta T_L > 0$) if $e^{-i\theta T_S} V = V e^{-i\theta T_L}$ for all $\theta \in \RR$, equivalently $T_S V = V T_L + c V$ for some $c \in \RR$.
+
+\begin{lemma}[Exact Binary Bhattacharyya Bound]
+\label{lem:bhatt}
+For every $u, v \in [0, 1]$,
+\begin{equation}
+\label{eq:bhatt}
+\sqrt{(1 - u)(1 - v)} + \sqrt{u v} \;\le\; \sqrt{1 - (v - u)^2},
+\end{equation}
+with equality if and only if $u = v$ or $u + v = 1$.
+\end{lemma}
+
+\begin{proof}
+Both sides are nonnegative, and $1 - (v - u)^2 - ((1 - u)(1 - v) + u v) = u(1 - u) + v(1 - v) \ge 0$, while direct expansion yields
+\[
+\bigl(1 - (v - u)^2 - (1 - u)(1 - v) - u v\bigr)^2 - 4(1 - u)(1 - v) u v = (u - v)^2(u + v - 1)^2 \ge 0.
+\]
+Taking square roots yields~\eqref{eq:bhatt}, with equality if and only if $(u - v)(u + v - 1) = 0$, i.e., $u = v$ or $u + v = 1$.
+(Cleared-denominator integer versions are certified in Lean as \code{bhattacharyya_binary_exact_identity} and \code{bhattacharyya_binary_tight_iff}.)
+\end{proof}
+
+\begin{theorem}[Exact Non-Asymptotic Quantitative Eastin--Knill Law and Finite-$n$ Phase Diagram]
+\label{thm:eastin_knill}
+Let $V : \CC^K \to \bigotimes_{i=1}^n \cH_i$ be any $U(1)$-covariant code with logical spread $\Delta T_L > 0$, local spreads $\Delta T_i > 0$, and erasure probabilities $p_i > 0$ ($\sum_{i=1}^n p_i = 1$). Define the weighted covariance parameter
+\begin{equation}
+\label{eq:eta_def}
+\eta \;:=\; \frac{\Delta T_L}{\sqrt{\sum_{i=1}^n (\Delta T_i)^2 / p_i}} \;\in\; (0, 1].
+\end{equation}
+\begin{enumerate}
+\item[(a)] \textbf{Universal non-asymptotic floors.} The optimal extremal-pair entanglement fidelity $F_{e,\mathrm{ext}}^*$ (equal to $F_e^*$ for $K = 2$) and the optimal worst-case pure-state fidelity $F_{\mathrm{wc}}^*$ satisfy
+\begin{equation}
+\label{eq:ek_universal}
+1 - F_{e,\mathrm{ext}}^* \;\ge\; \frac{1 - \sqrt{1 - \eta^2}}{2},
+\qquad
+\varepsilon_{\mathrm{EA}}^* := \sqrt{1 - F_{e,\mathrm{ext}}^*} \;\ge\; \sqrt{\frac{1 - \sqrt{1 - \eta^2}}{2}} \;>\; \frac{\eta}{2},
+\end{equation}
+and
+\begin{equation}
+\label{eq:ek_wc}
+1 - F_{\mathrm{wc}}^* \;\ge\; \frac{2}{3}\bigl(1 - F_{e,\mathrm{ext}}^*\bigr) \;\ge\; \frac{1 - \sqrt{1 - \eta^2}}{3}.
+\end{equation}
+For uniform erasure ($p_i = 1/n$, $\Delta T_i = \Delta T$) one has $\eta = \frac{\Delta T_L}{n\Delta T}$; for proportional erasure ($p_i = \Delta T_i / \sum_j \Delta T_j$) one has $\eta = \frac{\Delta T_L}{\sum_j \Delta T_j}$.
+\item[(b)] \textbf{Complete single-qubit-erasure phase diagram ($K = 2$, $T_i = \ketbra{1}{1}$, $\Delta T_i = 1$, $\Delta T_L = m \in \{1,\dots,n-1\}$, $p_i = 1/n$).}
+\begin{itemize}
+\item \emph{Charge gap $m \ge 2$ ($n \equiv m \pmod 2$):} The half-filled Dicke code spanned by $\ket{D_{(n-m)/2}^n}$ and $\ket{D_{(n+m)/2}^n}$ saturates~\eqref{eq:ek_universal} with \textbf{exact finite-$n$ equality},
+\[
+1 - F_e^* = \frac{1 - \sqrt{1 - m^2/n^2}}{2},
+\]
+with exact Petz optimality, and Clifford-twirling its recovery saturates~\eqref{eq:ek_wc} with exact equality $1 - F_{\mathrm{wc}}^* = \frac{1 - \sqrt{1 - m^2/n^2}}{3}$.
+\item \emph{Untwisted adjacent Dicke failure ($m = 1$, $n = 2k+1$):} The adjacent Dicke code $\mathrm{span}\{\ket{D_k^{2k+1}}, \ket{D_{k+1}^{2k+1}}\}$ has exact optimal entanglement fidelity (attained by Petz recovery)
+\[
+F_e^{\mathrm{Dicke}}(2k+1) = \frac{\bigl(2\sqrt{k} + \sqrt{2(k+1)}\bigr)^2}{8(2k+1)} \;<\; \frac{3 + 2\sqrt{2}}{8} \qquad (\forall k \ge 1),
+\]
+so its infidelity never vanishes as $n \to \infty$, approaching the constant plateau $(5 - 2\sqrt{2})/8 \approx 0.271447$.
+\item \emph{Catalan-orbit exact saturation ($m = 1$, odd $n = 2k+1 \ge 5$):} Since $\gcd(k+1, 2k+1) = 1$, the $\binom{2k+1}{k+1}$ weight-$(k+1)$ bitstrings partition into exactly the Catalan number $C_k = \frac{1}{k+1}\binom{2k}{k}$ free $\ZZ_n$-orbits of size $n$. For every odd $n = 2k+1 \ge 5$ ($C_k \ge 2$), choosing any two disjoint orbits $\cO_1, \cO_2$ defines the purely real $\pm 1$ \textbf{Catalan-orbit code}
+\[
+\ket{0_L} = \ket{D_k^n},
+\qquad
+\ket{1_L} = \frac{1}{\sqrt{2n}}\Biggl(\sum_{y \in \cO_1}\ket{y} - \sum_{y \in \cO_2}\ket{y}\Biggr),
+\]
+which annihilates every single-qubit off-diagonal coherence $\Tr_{\bar{i}}(\ketbra{0_L}{1_L}) = 0$ identically and \textbf{saturates~\eqref{eq:ek_universal} with exact equality} $1 - F_e^* = \frac{1 - \sqrt{1 - 1/n^2}}{2}$.
+\item \emph{Exact $n = 3, m = 1$ Catalan obstruction ($C_1 = 1 < 2$):} Among all balanced $n = 3, m = 1$ covariant codes ($\lvert \braket{x}{0_L}\rvert^2 = \lvert \braket{y}{1_L}\rvert^2 = 1/3$ on weight-$1$ and weight-$2$ supports), no code can annihilate all three single-qubit coherences. The $\ZZ_3$ phase-twisted code
+\[
+\ket{0_L} = \frac{1}{\sqrt{3}}\bigl(\ket{100} + \omega\ket{010} + \omega^2\ket{001}\bigr),
+\qquad
+\ket{1_L} = \ket{D_2^3},
+\qquad
+\omega = e^{2\pi i/3},
+\]
+achieves $F_e^* = \frac{2+\sqrt{3}}{4}$ ($1 - F_e^* = \frac{2-\sqrt{3}}{4} \approx 0.066987$, improving untwisted Dicke $\frac{1}{3}$ by nearly $5\times$), and is \textbf{globally optimal over all balanced $n = 3, m = 1$ codes}---strictly above the universal floor $\frac{3 - 2\sqrt{2}}{6} \approx 0.028595$.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part (a).}
+Restrict to the extremal logical pair $\{\ket{0_L}, \ket{1_L}\} := \{\ket{\lambda_{\min}}, \ket{\lambda_{\max}}\}$ with $T_S\ket{0_L} = (\lambda_{\min} + c)\ket{0_L}$ and $T_S\ket{1_L} = (\lambda_{\max} + c)\ket{1_L}$.
+For each site $i \in \{1,\dots,n\}$, shift and rescale $T_i$ to the positive operator $A_i := (T_i - \lambda_{\min}(T_i) I)/\Delta T_i$ satisfying $0 \le A_i \le I$ (hence $\{I - A_i, A_i\}$ is a valid binary POVM on $\cH_i$).
+Let $\rho_{x}^{(i)} := \Tr_{\bar{i}}(\ketbra{x_L}{x_L})$ for $x \in \{0,1\}$, and define $u_i := \Tr(A_i \rho_0^{(i)}) \in [0,1]$, $v_i := \Tr(A_i \rho_1^{(i)}) \in [0,1]$, and $\delta_i := \Delta T_i (v_i - u_i)$.
+Because $T_S = \sum_i T_i$, taking expectations in $\ket{1_L}$ and $\ket{0_L}$ gives
+\begin{equation}
+\label{eq:charge_sum}
+\sum_{i=1}^n \delta_i = \bra{1_L}T_S\ket{1_L} - \bra{0_L}T_S\ket{0_L} = \Delta T_L.
+\end{equation}
+Now fix a site $i$. By B\'eny--Oreshkov duality~\cite{BenyOreshkov2010}, for any recovery channel $\cR_i$ on the complementary register $\bar{i}$, the entanglement fidelity of the single-site erasure channel $\cE_i(\rho) = \Tr_i(V\rho V^\dagger)$ on the extremal qubit satisfies
+\[
+F_e^*(\cE_i) = \max_{\tau \ge 0, \Tr\tau = 1} F\!\left(\frac{1}{2}\sum_{x,y \in \{0,1\}} \ketbra{x}{y}_R \otimes \Tr_{\bar{i}}(\ketbra{x_L}{y_L}),\; \frac{I_2}{2} \otimes \tau\right).
+\]
+Applying the CPTP pinching channel $\mathcal{P}_Z(\cdot) = \ketbra{0}{0}_R (\cdot) \ketbra{0}{0}_R + \ketbra{1}{1}_R (\cdot) \ketbra{1}{1}_R$ (data processing for $F$) eliminates the off-diagonal blocks and yields
+\[
+F_e^*(\cE_i) \;\le\; \max_{\tau} \left(\frac{\sqrt{F(\rho_0^{(i)}, \tau)} + \sqrt{F(\rho_1^{(i)}, \tau)}}{2}\right)^2 = \frac{1 + \sqrt{F(\rho_0^{(i)}, \rho_1^{(i)})}}{2},
+\]
+where the last equality is the standard midpoint identity for the Bures/Uhlmann fidelity (attained at the fidelity midpoint $\tau$, and equal to $F_e^*(\cE_i)$ whenever $\Tr_{\bar{i}}(\ketbra{0_L}{1_L}) = 0$).
+Next, apply the binary POVM $\{I - A_i, A_i\}$ to $(\rho_0^{(i)}, \rho_1^{(i)})$. By data processing of Uhlmann fidelity and Lemma~\ref{lem:bhatt},
+\[
+\sqrt{F(\rho_0^{(i)}, \rho_1^{(i)})} \;\le\; \sqrt{(1 - u_i)(1 - v_i)} + \sqrt{u_i v_i} \;\le\; \sqrt{1 - (v_i - u_i)^2} = \sqrt{1 - \frac{\delta_i^2}{(\Delta T_i)^2}}.
+\]
+Averaging over $i$ with weights $p_i$ and applying Jensen's inequality to the concave function $x \mapsto \sqrt{1 - x}$ on $[0, 1]$, we obtain
+\[
+F_{e,\mathrm{ext}}^* = \sum_{i=1}^n p_i F_e^*(\cE_i) \;\le\; \frac{1}{2} + \frac{1}{2}\sum_{i=1}^n p_i \sqrt{1 - \frac{\delta_i^2}{(\Delta T_i)^2}} \;\le\; \frac{1 + \sqrt{1 - \sum_{i=1}^n p_i \delta_i^2/(\Delta T_i)^2}}{2}.
+\]
+Finally, by Cauchy--Schwarz and~\eqref{eq:charge_sum},
+\[
+(\Delta T_L)^2 = \left(\sum_{i=1}^n \frac{\Delta T_i}{\sqrt{p_i}} \cdot \frac{\sqrt{p_i}\,\delta_i}{\Delta T_i}\right)^2 \;\le\; \left(\sum_{i=1}^n \frac{(\Delta T_i)^2}{p_i}\right)\left(\sum_{i=1}^n p_i \frac{\delta_i^2}{(\Delta T_i)^2}\right),
+\]
+so $\sum_i p_i \delta_i^2/(\Delta T_i)^2 \ge \eta^2$ (note that $\lvert v_i - u_i\rvert \le 1$ guarantees $\eta \le 1$). Substituting this into the Jensen bound gives $1 - F_{e,\mathrm{ext}}^* \ge \frac{1 - \sqrt{1 - \eta^2}}{2}$.
+The strict inequality $\sqrt{\frac{1 - \sqrt{1 - \eta^2}}{2}} > \frac{\eta}{2}$ follows from $(1 - \eta^2/2)^2 - (1 - \eta^2) = \eta^4/4 > 0$ (\code{eastin_knill_strict_improvement_over_linear}).
+For~\eqref{eq:ek_wc}, any recovery $\cR$ restricted to the extremal $2$-dimensional subspace obeys $F_{\mathrm{wc}}(\cR \circ \cE_{\mathrm{er}}) \le F_{\mathrm{avg}}(\cR \circ \cE_{\mathrm{er}}) = \frac{2 F_{e,\mathrm{ext}}(\cR \circ \cE_{\mathrm{er}}) + 1}{3}$~\cite{Horodecki1999}, whence $1 - F_{\mathrm{wc}}^* \ge \frac{2}{3}(1 - F_{e,\mathrm{ext}}^*) \ge \frac{1 - \sqrt{1 - \eta^2}}{3}$.
+
+\textbf{Part (b).}
+\emph{Half-filled Dicke ($m \ge 2$):} Put $k = (n - m)/2$. Every bitstring in $\ket{D_k^n}$ and every bitstring in $\ket{D_{k+m}^n}$ differ in at least $m \ge 2$ sites, so $\Tr_{\bar{i}}(\ketbra{0_L}{1_L}) = 0$ for every $i$. Moreover $\rho_0^{(i)} = \diag(\frac{k+m}{n}, \frac{k}{n})$ and $\rho_1^{(i)} = \diag(\frac{k}{n}, \frac{k+m}{n})$, so $u_i = k/n$, $v_i = (k+m)/n$ satisfy $u_i + v_i = 1$ (equality in Lemma~\ref{lem:bhatt}), $v_i - u_i = m/n$ is site-independent (equality in Jensen and Cauchy--Schwarz), and $F_e^* = \frac{1 + \sqrt{1 - m^2/n^2}}{2}$ is attained identically by Petz recovery. Twirling the optimal qubit recovery over the single-qubit Clifford group yields a depolarizing effective channel with $F_{\mathrm{wc}} = F_{\mathrm{avg}} = \frac{2 F_e^* + 1}{3}$, saturating~\eqref{eq:ek_wc}.
+
+\emph{Untwisted adjacent Dicke ($m = 1$, $n = 2k+1$):} By permutation symmetry all sites have $\rho_0^{(i)} = \diag(\frac{k+1}{n}, \frac{k}{n})$, $\rho_1^{(i)} = \diag(\frac{k}{n}, \frac{k+1}{n})$, and nonzero off-diagonal coherence $\rho_{01}^{(i)} = \frac{\binom{2k}{k}}{\binom{2k+1}{k}}\ketbra{0}{1} = \frac{k+1}{2k+1}\ketbra{0}{1}$, since fixing qubit $i$ to $0$ in $\ket{D_k^n}$ leaves the same $\binom{2k}{k}$ weight-$k$ strings on $\bar{i}$ as fixing qubit $i$ to $1$ in $\ket{D_{k+1}^n}$.
+The $4 \times 4$ Choi matrix $J_i$ of $\cE_i^c$ splits into the $2 \times 2$ block $\{\ket{0_R,0}, \ket{1_R,1}\}$ equal to $\frac{k+1}{2k+1}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ (rank~$1$, eigenvalue $\frac{2(k+1)}{2k+1}$) and two $1 \times 1$ blocks $\{\ket{0_R,1}\}$, $\{\ket{1_R,0}\}$ of value $\frac{k}{2k+1}$.
+By symmetry the optimal $\tau$ in B\'eny--Oreshkov duality is $\tau = I_2/2$, yielding
+\[
+F_e^{\mathrm{Dicke}}(2k+1) = \frac{1}{8}\left(\sqrt{\frac{2(k+1)}{2k+1}} + 2\sqrt{\frac{k}{2k+1}}\right)^2 = \frac{\bigl(2\sqrt{k} + \sqrt{2(k+1)}\bigr)^2}{8(2k+1)}.
+\]
+Expanding the numerator gives $6k + 2 + 4\sqrt{2k(k+1)} < 6k + 3 + 2\sqrt{2}(2k+1) = (3 + 2\sqrt{2})(2k+1)$ for all $k \ge 1$ (\code{untwisted_dicke_m1_exact_gap}), since $4k(k+1) = (2k+1)^2 - 1 < (2k+1)^2$; letting $k \to \infty$ yields $1 - F_e^{\mathrm{Dicke}} \to \frac{5 - 2\sqrt{2}}{8}$.
+
+\emph{Catalan-orbit saturation ($m = 1$, odd $n = 2k+1 \ge 5$):} Because $\gcd(k+1, 2k+1) = 1$, no nontrivial cyclic shift fixes any weight-$(k+1)$ bitstring of length $n = 2k+1$, so every $\ZZ_n$-orbit has exact size $n$ and the number of orbits is $\frac{1}{2k+1}\binom{2k+1}{k+1} = \frac{1}{k+1}\binom{2k}{k} = C_k$ (\code{catalan_orbit_count_and_threshold}).
+For $k \ge 2$ ($n \ge 5$), $C_k \ge C_2 = 2$, so two disjoint orbits $\cO_1, \cO_2$ exist.
+In each orbit $\cO_j$, cyclic invariance ensures every site $i$ carries the digit $1$ on exactly $k+1$ of the $n$ bitstrings and $0$ on the remaining $k$ bitstrings.
+Hence for $\ket{1_L} = \frac{1}{\sqrt{2n}}(\sum_{y\in\cO_1}\ket{y} - \sum_{y\in\cO_2}\ket{y})$ we have $\rho_1^{(i)} = \diag(\frac{k}{n}, \frac{k+1}{n})$ (every pair of distinct strings in $\cO_1 \cup \cO_2$ has equal weight $k+1$ and thus Hamming distance $\ge 2$, killing off-diagonal entries of $\rho_1^{(i)}$).
+Moreover, for each site $i$, $\bra{0}\Tr_{\bar{i}}(\ketbra{0_L}{1_L})\ket{1}$ sums the amplitudes in $\ket{1_L}$ of all strings with bit $i$ equal to $1$ (since every weight-$k$ string on $\bar{i}$ appears with the same amplitude $\binom{n}{k}^{-1/2}$ in $\ket{0_L}$): there are $k+1$ such strings in $\cO_1$ (coefficient $+1/\sqrt{2n}$) and $k+1$ in $\cO_2$ (coefficient $-1/\sqrt{2n}$), so they cancel identically: $\Tr_{\bar{i}}(\ketbra{0_L}{1_L}) = 0$.
+Every inequality in Part~(a) is therefore saturated with exact equality, yielding $1 - F_e^* = \frac{1 - \sqrt{1 - 1/n^2}}{2}$.
+
+\emph{Exact $n = 3, m = 1$ Catalan obstruction:} Here $k = 1$, $C_1 = 1 < 2$. Any balanced code has $\ket{0_L} = \frac{1}{\sqrt{3}}(e^{i\alpha_1}\ket{100} + e^{i\alpha_2}\ket{010} + e^{i\alpha_3}\ket{001})$ and $\ket{1_L} = \frac{1}{\sqrt{3}}(e^{i\beta_1}\ket{011} + e^{i\beta_2}\ket{101} + e^{i\beta_3}\ket{110})$.
+For site $1$, $\rho_{01}^{(1)} = \frac{1}{3}(e^{i(\alpha_2 - \beta_3)} + e^{i(\alpha_3 - \beta_2)})\ketbra{0}{1}$, and cyclically for sites $2, 3$.
+Let $\theta_1 := (\alpha_2 - \beta_3) - (\alpha_3 - \beta_2)$, $\theta_2 := (\alpha_3 - \beta_1) - (\alpha_1 - \beta_3)$, $\theta_3 := (\alpha_1 - \beta_2) - (\alpha_2 - \beta_1)$.
+Summing gives $\theta_1 + \theta_2 + \theta_3 = 0$ identically.
+Writing $\psi_i \in [-\pi, \pi]$ for the wrapped representative of $\theta_i - \pi \pmod{2\pi}$, we have $\psi_1 + \psi_2 + \psi_3 \equiv -3\pi \equiv \pi \pmod{2\pi}$, whence $\lvert\psi_1\rvert + \lvert\psi_2\rvert + \lvert\psi_3\rvert \ge \pi$, while $r_i := \lvert \bra{0}\rho_{01}^{(i)}\ket{1}\rvert = \frac{2}{3}\sin(\lvert\psi_i\rvert/2)$.
+By symmetry $\tau = I_2/2$ is optimal in B\'eny--Oreshkov duality on each site $i$, giving
+\[
+F_e^*(\cE_i) = \frac{1}{8}\left(\sqrt{\frac{2}{3} + r_i} + \sqrt{\frac{2}{3} - r_i} + \frac{2}{\sqrt{3}}\right)^2.
+\]
+Using $\sqrt{1 + \sin(\psi/2)} + \sqrt{1 - \sin(\psi/2)} = 2\cos(\psi/4)$ for $\psi \in [0, \pi]$, this collapses to the closed form
+\[
+F_e^*(\cE_i) = g(\lvert\psi_i\rvert), \qquad g(\psi) := \frac{1}{6}\left(\sqrt{2}\cos\frac{\psi}{4} + 1\right)^2.
+\]
+On $[0, \pi]$, $g'(\psi) = -\frac{\sqrt{2}}{12}(\sqrt{2}\cos\frac{\psi}{4} + 1)\sin\frac{\psi}{4} \le 0$ and
+\[
+g''(\psi) = -\frac{\sqrt{2}}{48}\left(\sqrt{2}\cos\frac{\psi}{2} + \cos\frac{\psi}{4}\right) \le -\frac{1}{48} < 0,
+\]
+since $c := \cos(\psi/4) \in [1/\sqrt{2}, 1]$ implies $\cos(\psi/2) = 2c^2 - 1 \ge 0$ (\code{n3_obstruction_concavity_and_twirl}).
+Hence $g$ is strictly decreasing and strictly concave on $[0,\pi]$. By Jensen's inequality,
+\[
+F_e^* = \frac{1}{3}\sum_{i=1}^3 g(\lvert\psi_i\rvert) \;\le\; g\!\left(\frac{\lvert\psi_1\rvert + \lvert\psi_2\rvert + \lvert\psi_3\rvert}{3}\right) \;\le\; g\!\left(\frac{\pi}{3}\right) = \frac{1}{6}\left(\frac{\sqrt{3}+3}{2}\right)^2 = \frac{2 + \sqrt{3}}{4},
+\]
+attained with exact equality by $\alpha = (0, 2\pi/3, 4\pi/3)$, $\beta = (0,0,0)$ ($\lvert\psi_i\rvert = \pi/3$, $r_i = 1/3$).
+\end{proof}
+
+\section{Exact Finite-\texorpdfstring{$K$}{K} Refinement of the Barnum--Knill Petz Near-Optimality Law}
+\label{sec:barnum_knill}
+
+Barnum and Knill~\cite{BarnumKnill2002} established the universal near-optimality bound $F_e(\cR_P \circ \cE) \ge (F_e^*(\cE))^2$.
+We show that for every finite logical dimension $K \ge 2$---and for \emph{all} CPTP channels, unital or non-unital---this bound admits a sharp quadratic refinement whose lower envelope is attained identically by $K$-dimensional depolarizing channels.
+
+\begin{theorem}[Exact Finite-$K$ Barnum--Knill Petz Near-Optimality Law]
+\label{thm:barnum_knill}
+Let $K \ge 2$, $d \ge 1$, and let $\cE : \cL(\CC^K) \to \cL(\CC^d)$ be any CPTP channel (unital or non-unital). Then its Petz transpose recovery $\cR_P$ with respect to $\pi_K = I_K/K$ satisfies
+\begin{equation}
+\label{eq:bk_finite_K}
+F_e(\cR_P \circ \cE) \;\ge\; \bigl(F_e^*(\cE)\bigr)^2 + \frac{\bigl(1 - F_e^*(\cE)\bigr)^2}{K^2 - 1},
+\end{equation}
+equivalently, for $F_e^*(\cE) < 1$,
+\begin{equation}
+\label{eq:bk_ratio}
+\frac{1 - F_e(\cR_P \circ \cE)}{1 - F_e^*(\cE)} \;\le\; 2 - \frac{K^2\bigl(1 - F_e^*(\cE)\bigr)}{K^2 - 1}.
+\end{equation}
+Moreover:
+\begin{enumerate}
+\item[(a)] \textbf{Exact all-$K$ saturation:} For every $K \ge 2$ and every $F_e^* \in [1/K^2, 1]$, the $K$-dimensional depolarizing channel $\cD_s(\rho) = s\rho + (1 - s)\pi_K$ ($s \in [0, 1]$) achieves $F_e^* = \frac{s(K^2 - 1) + 1}{K^2}$ and $F_e(\cR_P \circ \cD_s) = \frac{s^2(K^2 - 1) + 1}{K^2}$, saturating~\eqref{eq:bk_finite_K} with \textbf{exact equality}.
+\item[(b)] \textbf{Sharpened dephasing law:} If $\cE(\rho) = \sum_j D_j \rho D_j^\dagger$ is diagonal in a fixed orthonormal basis (a $K$-dimensional dephasing channel), then~\eqref{eq:bk_finite_K} sharpens strictly to
+\begin{equation}
+\label{eq:bk_dephasing}
+F_e(\cR_P \circ \cE) \;\ge\; \bigl(F_e^*(\cE)\bigr)^2 + \frac{\bigl(1 - F_e^*(\cE)\bigr)^2}{K - 1},
+\end{equation}
+saturated identically by uniform $K$-dimensional dephasing $\rho \mapsto s\rho + (1-s)\sum_{x=0}^{K-1}\ketbra{x}{x}\rho\ketbra{x}{x}$.
+\item[(c)] \textbf{Non-unital asymptotic saturation of factor $2$:} Single-qubit amplitude damping $\mathrm{AD}_\gamma$ ($\gamma \in (0, 1)$) achieves $F_e^* = \frac{(1 + \sqrt{1 - \gamma})^2}{4}$ and $F_e(\cR_P \circ \mathrm{AD}_\gamma) = \frac{1 + \sqrt{1 - \gamma^2}}{2(1 + \gamma)}$, satisfying~\eqref{eq:bk_finite_K} strictly for all $\gamma \in (0, 1)$ while saturating $\lim_{\gamma \to 0^+}\frac{1 - F_e^{\mathrm{Petz}}}{1 - F_e^*} = 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\omega_B := \cE(\pi_K) \in \cL(\CC^d)$ and define the bipartite Choi-like state $\rho_{RB} := (\mathrm{id}_R \otimes \cE)(\ketbra{\Phi_K}{\Phi_K})$ on $\CC^K_R \otimes \CC^d_B$.
+Recall the sandwiched R\'enyi-$2$ divergence~\cite{MullerLennert2013} $\widetilde{D}_2(\rho \Vert \sigma) := \log \Tr\bigl((\sigma^{-1/4} \rho \sigma^{-1/4})^2\bigr)$ (for $\mathrm{supp}(\rho) \subseteq \mathrm{supp}(\sigma)$), which satisfies the data processing inequality under every CPTP map~\cite{FrankLieb2013,Beigi2013}.
+Writing $\cE(\rho) = \sum_a E_a \rho E_a^\dagger$ and evaluating the Petz entanglement fidelity directly in terms of $\exp\widetilde{D}_2(\rho_{RB} \Vert \pi_K \otimes \omega_B)$ gives
+\begin{align*}
+F_e(\cR_P \circ \cE)
+&= \frac{1}{K^3}\sum_{a,b} \bigl\lvert \Tr(E_a^\dagger \omega_B^{-1/2} E_b)\bigr\rvert^2
+= \frac{1}{K}\Tr\!\left(\bigl[(I_R \otimes \omega_B^{-1/4})\,\rho_{RB}\,(I_R \otimes \omega_B^{-1/4})\bigr]^2\right) \\
+&= \frac{1}{K^2}\,\exp\widetilde{D}_2\bigl(\rho_{RB} \Vert \pi_K \otimes \omega_B\bigr),
+\end{align*}
+since $\pi_K^{-1/4} = K^{1/4} I_K$ contributes $(K^{1/4})^4 = K$ inside the trace square, yielding $\exp\widetilde{D}_2(\rho_{RB} \Vert \pi_K \otimes \omega_B) = K^2 F_e(\cR_P \circ \cE)$.
+Now let $\cR : \cL(\CC^d) \to \cL(\CC^K)$ be \emph{any} CPTP recovery channel, and let $\mathcal{B} : \cL(\CC^K_R \otimes \CC^K_{R'}) \to \cL(\CC^{K^2})$ be the projective Bell-basis measurement $\{\ketbra{\Phi_{u,v}}{\Phi_{u,v}}\}_{u,v \in \ZZ_K}$ where $\ket{\Phi_{u,v}} := (I_R \otimes X^u Z^v)\ket{\Phi_K}$ and $\ket{\Phi_{0,0}} = \ket{\Phi_K}$.
+Consider the composed CPTP channel $\Lambda := \mathcal{B} \circ (\mathrm{id}_R \otimes \cR)$.
+The decisive observation (which holds identically whether $\cE$ or $\cR$ is unital or non-unital) is the action of $\Lambda$ on the product reference state $\pi_K \otimes \omega_B$: for every $(u,v) \in \ZZ_K^2$,
+\[
+\bra{\Phi_{u,v}}\bigl(\pi_K \otimes \cR(\omega_B)\bigr)\ket{\Phi_{u,v}}
+= \frac{1}{K}\cdot\frac{1}{K}\Tr\bigl(X^u Z^v \cR(\omega_B) (X^u Z^v)^\dagger\bigr)
+= \frac{1}{K^2}\Tr\bigl(\cR(\omega_B)\bigr) = \frac{1}{K^2},
+\]
+because $\cR(\omega_B)$ is a density operator of trace~$1$ and $X^u Z^v$ is unitary.
+Thus $\Lambda(\pi_K \otimes \omega_B) = u_{K^2}$, the exact uniform distribution on $K^2$ outcomes.
+Meanwhile, $\Lambda(\rho_{RB})$ is a probability distribution $q = (q_{0,0}, q_{u,v})$ on $K^2$ outcomes whose $(0,0)$ entry is precisely $q_{0,0} = \bra{\Phi_K}(\mathrm{id}_R \otimes \cR)(\rho_{RB})\ket{\Phi_K} = F_e(\cR \circ \cE)$.
+Applying sandwiched R\'enyi-$2$ data processing under $\Lambda$~\cite{FrankLieb2013,Beigi2013} yields
+\[
+K^2 F_e(\cR_P \circ \cE) = \exp\widetilde{D}_2(\rho_{RB} \Vert \pi_K \otimes \omega_B)
+\;\ge\; \exp\widetilde{D}_2(q \Vert u_{K^2})
+= K^2 \sum_{u,v \in \ZZ_K} q_{u,v}^2.
+\]
+Dividing by $K^2$ and applying Cauchy--Schwarz to the remaining $K^2 - 1$ nonnegative probabilities summing to $1 - q_{0,0}$ gives
+\[
+F_e(\cR_P \circ \cE) \;\ge\; q_{0,0}^2 + \frac{(1 - q_{0,0})^2}{K^2 - 1}
+= \bigl(F_e(\cR \circ \cE)\bigr)^2 + \frac{\bigl(1 - F_e(\cR \circ \cE)\bigr)^2}{K^2 - 1}.
+\]
+Maximizing the right-hand side (which is increasing on $[1/K^2, 1]$) over all CPTP $\cR$ yields~\eqref{eq:bk_finite_K}, and the algebraic identity $1 - (F^2 + \frac{(1-F)^2}{K^2-1}) = (1-F)(2 - \frac{K^2(1-F)}{K^2-1})$ (\code{barnum_knill_finite_K_quadratic}) gives~\eqref{eq:bk_ratio}.
+
+Part~(a) follows by direct computation on $\cD_s$: its Petz map is $\cD_s$ itself (since $\cD_s$ is self-adjoint and unital), giving $F_e(\cD_s \circ \cD_s) = F_e(\cD_{s^2}) = \frac{s^2(K^2-1)+1}{K^2}$ (\code{barnum_knill_depolarizing_exact_saturation}).
+For Part~(b), any dephasing channel commutes with $\ketbra{x}{x} \otimes \ketbra{x}{x}$ on $\CC^K_R \otimes \CC^K_B$, so restricting $\cR$ to dephasing recoveries puts all probability mass of $q$ on the $K$ phase-Bell states $\{\ket{\Phi_{0,v}}\}_{v \in \ZZ_K}$ (replacing $K^2 - 1$ by $K - 1$ in Cauchy--Schwarz), saturated identically by uniform dephasing (\code{barnum_knill_dephasing_exact_saturation}).
+Part~(c) follows by direct Kraus evaluation of $\mathrm{AD}_\gamma$ with $E_0 = \diag(1, \sqrt{1-\gamma})$, $E_1 = \sqrt{\gamma}\ketbra{0}{1}$ and $\sigma = \diag(\frac{1+\gamma}{2}, \frac{1-\gamma}{2})$ (verified symbolically in \code{verify_theorem_3_1} and \code{qubit_amplitude_damping_barnum_knill_identities}).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.76, every node/.style={font=\small}]
+  % ==================== PANEL (a) ====================
+  \begin{scope}
+    \draw[->] (0,0) -- (7.25,0) node[right] {$n$};
+    \draw[->] (0,0) -- (0,4.55) node[above] {$1 - F_e^*$};
+
+    % X ticks for odd n = 3,5,7,9,11,13,15 -> x = 0.5 + 0.525*(n-3)
+    \foreach \n/\x in {3/0.50, 5/1.55, 7/2.60, 9/3.65, 11/4.70, 13/5.75, 15/6.80} {
+      \draw (\x,0) -- (\x,-0.09) node[below] {$\n$};
+    }
+    % Y ticks for 0, 0.1, 0.2, 0.3 -> y = (35/3)*val
+    \foreach \lab/\y in {0/0, 0.1/1.167, 0.2/2.333, 0.3/3.500} {
+      \draw (0,\y) -- (-0.09,\y) node[left] {$\lab$};
+    }
+
+    % Horizontal asymptote (5 - 2*sqrt(2))/8 = 0.271447 -> y = 3.167
+    \draw[dotted, thick, red!70!black] (0,3.167) -- (7.00,3.167);
+    \node[red!70!black, anchor=south east, font=\scriptsize] at (7.00,3.78) {asymptote $(5{-}2\sqrt{2})/8$};
+    \draw[->, red!70!black, thin] (5.55,3.76) -- (5.55,3.21);
+
+    % Untwisted Dicke m=1 (dashed red)
+    \draw[dashed, thick, red!75!black]
+      (0.50,3.889) -- (1.55,3.542) -- (2.60,3.417) -- (3.65,3.354) -- (4.70,3.317) -- (5.75,3.291) -- (6.80,3.274);
+    \foreach \x/\y in {0.50/3.889, 1.55/3.542, 2.60/3.417, 3.65/3.354, 4.70/3.317, 5.75/3.291, 6.80/3.274} {
+      \fill[red!75!black] (\x,\y) circle (2.1pt);
+    }
+
+    % Universal EK floor m=1 (solid blue)
+    \draw[thick, blue!75!black]
+      (0.50,0.334) .. controls (1.00,0.18) .. (1.55,0.118) -- (2.60,0.060) -- (3.65,0.036) -- (4.70,0.024) -- (5.75,0.017) -- (6.80,0.013);
+    % Hollow circle at n=3 (unreachable)
+    \draw[thick, blue!75!black, fill=white] (0.50,0.334) circle (2.8pt);
+    % Filled Catalan-orbit dots at odd n >= 5
+    \foreach \x/\y in {1.55/0.118, 2.60/0.060, 3.65/0.036, 4.70/0.024, 5.75/0.017, 6.80/0.013} {
+      \fill[blue!75!black] (\x,\y) circle (2.4pt);
+    }
+
+    % n=3 Z_3 phase-twisted optimum (amber diamond)
+    \node[fill=orange!85!black, draw=black, minimum size=5.5pt, inner sep=0pt, rotate=45] at (0.50,0.782) {};
+    \draw[<-, orange!75!black, thin] (0.66,0.82) -- (1.35,1.02) node[right, font=\scriptsize, text=orange!70!black] {$n{=}3$ $\ZZ_3$ opt.\ $\frac{2-\sqrt{3}}{4}$};
+
+    % Clean legend box completely inside panel (a)
+    \draw[rounded corners=2pt, fill=white, draw=black!35] (1.85,1.58) rectangle (7.05,2.88);
+    \draw[dashed, thick, red!75!black] (2.05,2.62) -- (2.60,2.62);
+    \fill[red!75!black] (2.325,2.62) circle (2pt);
+    \node[right, font=\scriptsize] at (2.68,2.62) {Untwisted Dicke ($m{=}1$)};
+    \draw[thick, blue!75!black] (2.05,2.23) -- (2.60,2.23);
+    \fill[blue!75!black] (2.325,2.23) circle (2.2pt);
+    \node[right, font=\scriptsize] at (2.68,2.23) {Catalan-orbit ($n{\ge}5$)};
+    \draw[thick, blue!75!black, fill=white] (2.325,1.84) circle (2.5pt);
+    \node[right, font=\scriptsize] at (2.68,1.84) {$n{=}3$ floor ($C_1{=}1$)};
+
+    \node[font=\bfseries\small] at (3.60,-0.82) {(a) $U(1)$-covariant $m=1$ phase diagram};
+  \end{scope}
+
+  % ==================== PANEL (b) ====================
+  \begin{scope}[shift={(9.75,0)}]
+    \draw[->] (0,0) -- (7.25,0) node[right] {$F_e^*$};
+    \draw[->] (0,0) -- (0,4.55) node[above] {$F_e^{\mathrm{Petz}}$};
+
+    \foreach \lab/\x in {0/0, 0.25/1.70, 0.5/3.40, 0.75/5.10, 1/6.80} {
+      \draw (\x,0) -- (\x,-0.09) node[below] {$\lab$};
+    }
+    \foreach \lab/\y in {0/0, 0.25/1.05, 0.5/2.10, 0.75/3.15, 1/4.20} {
+      \draw (0,\y) -- (-0.09,\y) node[left] {$\lab$};
+    }
+
+    % Shaded finite-K tightening region between x^2 and x^2 + (1-x)^2/3 on [0.25, 1]
+    \fill[blue!12]
+      plot[domain=0.25:1, samples=50] ({6.8*\x}, {4.2*(\x*\x + (1-\x)*(1-\x)/3)})
+      -- plot[domain=1:0.25, samples=50] ({6.8*\x}, {4.2*\x*\x}) -- cycle;
+
+    % Identity diagonal F_p = F*
+    \draw[dotted, thick, black!55] (0,0) -- (6.80,4.20);
+
+    % Old Barnum-Knill (F*)^2
+    \draw[dashed, thick, black!65] plot[domain=0:1, samples=60] ({6.8*\x}, {4.2*\x*\x});
+
+    % Exact finite-K=2 bound (depolarizing saturation)
+    \draw[very thick, blue!75!black]
+      plot[domain=0.25:1, samples=60] ({6.8*\x}, {4.2*(\x*\x + (1-\x)*(1-\x)/3)});
+    \fill[blue!75!black] (1.70,1.05) circle (2.6pt);
+
+    % Exact K=2 dephasing bound
+    \draw[thick, teal!75!black]
+      plot[domain=0.5:1, samples=45] ({6.8*\x}, {4.2*(\x*\x + (1-\x)*(1-\x))});
+    \fill[teal!75!black] (3.40,2.10) circle (2.4pt);
+
+    % Non-overlapping callout labels with leader arrows
+    \draw[<-, blue!75!black, thin] (1.70,1.15) -- (1.65,1.58) node[above, font=\scriptsize, text=blue!75!black] {$K{=}2$ floor $(\frac{1}{4},\frac{1}{4})$};
+    \node[black!70, font=\scriptsize, anchor=north west] at (4.15,0.92) {$(F_e^*)^2$ (old)};
+    \draw[<-, teal!75!black, thin] (3.35,2.14) -- (2.95,2.64) node[left, font=\scriptsize, text=teal!70!black] {Dephasing ($K{=}2$)};
+
+    % Clean legend + LNCY hierarchy callout in upper-left empty corner
+    \draw[rounded corners=2pt, fill=white, draw=black!35] (0.18,3.12) rectangle (4.65,4.48);
+    \node[anchor=west, font=\scriptsize\bfseries] at (0.30,4.24) {Exact Petz hierarchy};
+    \node[anchor=west, font=\scriptsize, text=blue!75!black] at (0.30,3.80) {Thm~\ref{thm:barnum_knill}: $F^{*2} + \frac{(1-F^*)^2}{K^2-1}$};
+    \node[anchor=west, font=\scriptsize, text=orange!75!black] at (0.30,3.36) {LNCY ratio: $1 < \frac{7}{5} < 2$};
+
+    \node[font=\bfseries\small] at (3.40,-0.82) {(b) Finite-$K$ Barnum--Knill Petz law};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact geometry of covariant QEC and Petz recovery.
+\textbf{(a)} Single-qubit erasure infidelity $1 - F_e^*$ for $U(1)$-covariant $m = 1$ codes vs.\ odd $n$: untwisted adjacent Dicke codes saturate a constant plateau $(5 - 2\sqrt{2})/8$, purely real Catalan-orbit codes ($n \ge 5$, $C_k \ge 2$) saturate the exact universal floor $\frac{1 - \sqrt{1 - 1/n^2}}{2}$, and at $n = 3$ ($C_1 = 1$) the $\ZZ_3$-twisted code attains the exact balanced optimum $\frac{2 - \sqrt{3}}{4}$.
+\textbf{(b)} Exact finite-$K$ Barnum--Knill Petz bound (Theorem~\ref{thm:barnum_knill}) for $K = 2$ (blue, saturated by depolarizing channels) and its dephasing sharpening (teal) strictly above $(F_e^*)^2$ (dashed gray), together with the LNCY $4$-qubit asymptotic Petz-to-optimal infidelity ratio $7/5$.}
+\label{fig:covariant_qec_geometry}
+\end{figure}
+
+\section{Exact All-\texorpdfstring{$\gamma$}{gamma} Recovery Geometry and \texorpdfstring{$\frac{7}{5}$}{7/5} Petz Separation on the \texorpdfstring{$4$}{4}-Qubit LNCY Code}
+\label{sec:lncy}
+
+The $4$-qubit approximate amplitude-damping code of Leung, Nielsen, Chuang, and Yamamoto~\cite{Leung1997} is defined by the logical basis
+\[
+\ket{0_L} = \frac{\ket{0000} + \ket{1111}}{\sqrt{2}},
+\qquad
+\ket{1_L} = \frac{\ket{0011} + \ket{1100}}{\sqrt{2}},
+\]
+subject to independent single-qubit amplitude damping $\cE_\gamma = \mathrm{AD}_\gamma^{\otimes 4}$ with Kraus operators $K_0 = \diag(1, \sqrt{1-\gamma})$ and $K_1 = \sqrt{\gamma}\ketbra{0}{1}$ ($\gamma \in (0, 1)$).
+Let $E_x := K_{x_1} \otimes K_{x_2} \otimes K_{x_3} \otimes K_{x_4}$ ($x \in \{0,1\}^4$) denote the $16$ Kraus operators of $\cE_\gamma$.
+
+\begin{theorem}[Exact All-$\gamma$ LNCY Recovery Geometry and $\frac{7}{5}$ Petz-vs.-Optimal Ratio]
+\label{thm:lncy}
+For the $4$-qubit LNCY code under $\cE_\gamma = \mathrm{AD}_\gamma^{\otimes 4}$ ($\gamma \in (0, 1)$):
+\begin{enumerate}
+\item[(a)] \textbf{Exact block-diagonal Petz fidelity:} The maximally mixed output $\sigma_\gamma := \cE_\gamma(V\pi_2 V^\dagger)$ decomposes orthogonally into two $2 \times 2$ blocks on $\mathrm{span}\{\ket{0000}, \ket{1111}\}$ and $\mathrm{span}\{\ket{0011}, \ket{1100}\}$ plus $12$ diagonal syndrome entries, giving the exact closed-form all-$\gamma$ Petz infidelity expansion
+\begin{equation}
+\label{eq:lncy_petz}
+1 - F_e(\cR_P \circ \cE_\gamma) = \frac{7}{4}\,\gamma^2 + \left(1 - \frac{1}{\sqrt{2}}\right)\gamma^3 + O(\gamma^4).
+\end{equation}
+\item[(b)] \textbf{Explicit CPTP syndrome decoder $\cR_{\mathrm{LNCY}}$:} Let $N_0^2 := 1 + (1 - \gamma)^4$, $\ket{\psi_0} := (\ket{0000} + (1-\gamma)^2\ket{1111})/N_0$, $\ket{\psi_0^\perp} := ((1-\gamma)^2\ket{0000} - \ket{1111})/N_0$, and $\ket{1_L^\perp} := (\ket{0011} - \ket{1100})/\sqrt{2}$. The $11$-Kraus CPTP channel $\cR_{\mathrm{LNCY}}$ mapping $\ket{\psi_0} \mapsto \ket{0}$, $\ket{1_L} \mapsto \ket{1}$ ($R_0$), $\ket{1_L^\perp} \mapsto \ket{0}$ ($R_{2a}$), $\ket{\psi_0^\perp} \mapsto \ket{1}$ ($R_{2b}$), the four single-decay orthogonal pairs $(\ket{w_{3,i}}, \ket{w_{1,i}}) \mapsto (\ket{0}, \ket{1})$ ($R_1,\dots,R_4$), and the four remaining weight-$2$ states $\{0101, 0110, 1001, 1010\} \mapsto \ket{0}$ achieves the exact all-$\gamma$ entanglement fidelity
+\begin{align}
+\label{eq:lncy_explicit}
+F_e(\cR_{\mathrm{LNCY}} \circ \cE_\gamma)
+&= \frac{\bigl(\sqrt{N_0^2/2} + 1 - \gamma\bigr)^2}{4} + \frac{\gamma^4}{8 N_0^2}
+   + \frac{\gamma(1-\gamma)(2-\gamma)^2}{2} \notag\\
+&\quad + \frac{5\gamma^2(1-\gamma)^2}{8} + \frac{\gamma^2(1-\gamma)^4}{4 N_0^2},
+\end{align}
+with exact small-$\gamma$ expansion
+\begin{equation}
+\label{eq:lncy_explicit_series}
+1 - F_e(\cR_{\mathrm{LNCY}} \circ \cE_\gamma) = \frac{5}{4}\,\gamma^2 - \frac{1}{16}\,\gamma^4 + O(\gamma^5).
+\end{equation}
+\item[(c)] \textbf{Matching B\'eny--Oreshkov dual upper bound and $\frac{7}{5}$ separation:} Every CPTP recovery satisfies
+\begin{equation}
+\label{eq:lncy_opt}
+1 - F_e^*(\mathrm{LNCY}_\gamma) = \frac{5}{4}\,\gamma^2 + O(\gamma^3),
+\qquad
+\lim_{\gamma \to 0^+} \frac{1 - F_e(\cR_P \circ \cE_\gamma)}{1 - F_e^*(\mathrm{LNCY}_\gamma)} = \frac{7}{5}.
+\end{equation}
+In particular, $\cR_{\mathrm{LNCY}}$ strictly beats an unencoded qubit ($1 - F_e^*(\mathrm{AD}_\gamma) = \frac{1}{2}\gamma + O(\gamma^2)$) for $\gamma < \frac{2}{5}$ (vs.\ $\gamma < \frac{2}{7}$ for Petz), and strictly separates optimal recovery, Petz recovery, and the universal Barnum--Knill factor-$2$ ceiling: $1 < \frac{7}{5} < 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Parts (a) and (b).}
+Evaluating $E_x V$ over all $16$ masks $x \in \{0,1\}^4$ shows that $\sigma_\gamma = \frac{1}{2}\sum_x E_x V V^\dagger E_x^\dagger$ is strictly block-diagonal with $2 \times 2$ blocks
+\[
+B_0 = \frac{1}{4}\begin{pmatrix} (1+\gamma^2)^2 & (1-\gamma)^2 \\ (1-\gamma)^2 & (1-\gamma)^4 \end{pmatrix},
+\qquad
+B_1 = \frac{(1-\gamma)^2}{4}\begin{pmatrix} 1+\gamma^2 & 1 \\ 1 & 1+\gamma^2 \end{pmatrix}
+\]
+on $\{0000, 1111\}$ and $\{0011, 1100\}$, respectively, and $12$ diagonal entries elsewhere.
+Exact closed-form inverse square roots $(2 B_0)^{-1/2}$ and $(2 B_1)^{-1/2}$ yield the exact $F_e(\cR_P \circ \cE_\gamma)$ expansion~\eqref{eq:lncy_petz}, verified symbolically without approximation in \code{verify_theorem_4_1}.
+For $\cR_{\mathrm{LNCY}}$, the $11$ Kraus operators act on pairwise orthogonal subspaces whose dimensions sum to $2 + 2 + 8 + 4 = 16$, so $\sum_k R_k^\dagger R_k = I_{16}$ identically; summing $\frac{1}{4}\lvert \Tr(R_k E_x V)\rvert^2$ over all $11 \times 16$ pairs gives~\eqref{eq:lncy_explicit} and~\eqref{eq:lncy_explicit_series}.
+
+\textbf{Part (c).}
+Rotate the two paired $2$-decay Kraus operators into $E_\pm := (E_{0011} \pm E_{1100})/\sqrt{2}$, preserving the channel $\cE_\gamma$.
+Partition the $16$-dimensional Kraus environment space of the complementary channel $\cE_\gamma^c$ into $15$ orthogonal blocks: the single $2$-dimensional block $\{E_{0000}, E_+\}$, plus $14$ one-dimensional blocks $\{E_-\}$, $\{E_{1111}\}$, the four $1$-decay operators, the four non-paired $2$-decay operators $\{E_{0101}, E_{0110}, E_{1001}, E_{1010}\}$, and the four $3$-decay operators.
+By B\'eny--Oreshkov duality~\cite{BenyOreshkov2010}, data processing of Uhlmann fidelity under block pinching $\mathcal{D}(\cdot) = \sum_\alpha \Pi_\alpha (\cdot) \Pi_\alpha$, and Cauchy--Schwarz over block weights $w_\alpha = \Tr(\Pi_\alpha \tau)$ ($\sum_\alpha w_\alpha = 1$),
+\begin{equation}
+\label{eq:block_cs}
+F_e^*(\mathrm{LNCY}_\gamma) = \max_\tau F\!\left(\frac{J_{\cE^c}}{2}, \frac{I_2}{2}\otimes\tau\right)
+\;\le\; \max_{\sum w_\alpha = 1} \left(\sum_\alpha \sqrt{w_\alpha}\sqrt{F_\alpha^*}\right)^2
+= \sum_\alpha F_\alpha^*,
+\end{equation}
+where $F_\alpha^* := \max_{\tau_\alpha} F(\Pi_\alpha \frac{J_{\cE^c}}{2} \Pi_\alpha, \frac{I_2}{2}\otimes\tau_\alpha)$.
+Evaluate each block directly:
+\begin{itemize}
+\item \emph{Four $1$-decay blocks:} $a_i = \frac{\gamma(1-\gamma)^3}{2}$, $b_i = \frac{\gamma(1-\gamma)}{2}$, giving $4 \cdot \frac{(\sqrt{a_i}+\sqrt{b_i})^2}{4} = \frac{\gamma(1-\gamma)(2-\gamma)^2}{2} = 2\gamma - 4\gamma^2 + O(\gamma^3)$.
+\item \emph{Four non-paired $2$-decay blocks:} $a = \frac{\gamma^2(1-\gamma)^2}{2}$, $b = 0$, giving $4 \cdot \frac{a}{4} = \frac{1}{2}\gamma^2 + O(\gamma^3)$.
+\item \emph{Block $\{E_-\}$:} $E_-\ket{0_L} = -\frac{\gamma(1-\gamma)}{\sqrt{2}}\ket{1_L^\perp}$, $E_-\ket{1_L} = 0$, giving $F_{\{-\}}^* = \frac{\gamma^2(1-\gamma)^2}{8} = \frac{1}{8}\gamma^2 + O(\gamma^3)$.
+\item \emph{Block $\{E_{1111}\}$ and four $3$-decay blocks:} $F_{\{1111\}}^* = \frac{\gamma^4}{8} = O(\gamma^4)$ and $4 F_{3\text{-decay}}^* = \frac{\gamma^3(1-\gamma)}{2} = O(\gamma^3)$.
+\item \emph{Coupled $2$-dimensional block $\{E_{0000}, E_+\}$:} Its $4 \times 4$ Choi submatrix $J_{\{0,+\}}$ splits into two $2 \times 2$ blocks: $U$ on $\{\ket{0_R,0}, \ket{1_R,+}\}$ with entries $a_{00} = \frac{1+(1-\gamma)^4}{2}$, $b_{+0} = \gamma^2$, $c_{+0} = \frac{\gamma}{\sqrt{2}}$ and exact determinant $\det(U) = \frac{\gamma^2(1-\gamma)^4}{2}$; and $V$ on $\{\ket{0_R,+}, \ket{1_R,0}\}$ with $a_{+0} = \frac{\gamma^2(1-\gamma)^2}{2}$, $b_{00} = (1-\gamma)^2$, $c_{0+} = \frac{\gamma(1-\gamma)^2}{\sqrt{2}}$ and $\det(V) = 0$ identically (\code{lncy_choi_block_determinants}).
+Since $J_{\{0,+\}}$ commutes with $Z_R \otimes Z_{\{0,+\}}$, joint concavity of $\sqrt{F}$ implies $\tau_{\{0,+\}} = \diag(t, 1-t)$ is optimal without loss of generality.
+Setting $1 - t = s\gamma^2$ ($s \ge 0$, as $1 - t \gg \gamma^2$ incurs an $O(1 - t)$ penalty), exact Taylor expansion yields
+\[
+F_{\{0,+\}}(1 - s\gamma^2) = 1 - 2\gamma + \left(2 + \sqrt{\frac{s}{2}} - s\right)\gamma^2 + O(\gamma^3).
+\]
+Completing the square gives $2 + \sqrt{\frac{s}{2}} - s = \frac{17}{8} - \left(\sqrt{s} - \frac{1}{2\sqrt{2}}\right)^2 \le \frac{17}{8}$ for all $s \ge 0$, attained uniquely at $s^* = \frac{1}{8}$ (\code{lncy_beny_oreshkov_sos_bound}).
+\end{itemize}
+Summing all $15$ blocks in~\eqref{eq:block_cs} gives
+\[
+F_e^*(\mathrm{LNCY}_\gamma) \;\le\; 1 + \left(\frac{17}{8} + \frac{1}{8} - 4 + \frac{1}{2}\right)\gamma^2 + O(\gamma^3) = 1 - \frac{5}{4}\,\gamma^2 + O(\gamma^3),
+\]
+matching~\eqref{eq:lncy_explicit_series} and proving~\eqref{eq:lncy_opt} (\code{lncy_sixteen_block_aggregation}).
+\end{proof}
+
+\section{Exact Nonlinear Minkowski \texorpdfstring{$L^2$}{L2} Worst-Case--Entanglement Fidelity Law}
+\label{sec:minkowski}
+
+Standard AQEC analyses convert entanglement infidelity $\varepsilon_e := \sqrt{1 - F_e}$ to worst-case infidelity $\varepsilon_{\mathrm{wc}} := \sqrt{1 - F_{\mathrm{wc}}}$ via the linear dimension factor $\varepsilon_{\mathrm{wc}} \le K \varepsilon_e$ (equivalently $F_{\mathrm{wc}} \ge 1 - K^2(1 - F_e)$).
+We prove the exact nonlinear lower and upper boundaries of the achievable $(F_e, F_{\mathrm{wc}})$ region over all CPTP channels on $\CC^K$.
+
+\begin{theorem}[Exact Nonlinear Minkowski $L^2$ Fidelity Envelope on $\CC^K$]
+\label{thm:minkowski}
+For every $K \ge 2$ and every CPTP channel $\cM : \cL(\CC^K) \to \cL(\CC^K)$,
+\begin{equation}
+\label{eq:minkowski_law}
+\bigl(K\sqrt{F_e(\cM)} - (K - 1)\bigr)_+^2 \;\le\; F_{\mathrm{wc}}(\cM) \;\le\; F_{\mathrm{avg}}(\cM) = \frac{K F_e(\cM) + 1}{K + 1},
+\end{equation}
+where $(x)_+ := \max(x, 0)$. Moreover:
+\begin{enumerate}
+\item[(a)] \textbf{Strict nonlinear tightening:} Whenever $F_e(\cM) \in \bigl((1 - 1/K)^2, 1\bigr)$, the lower bound in~\eqref{eq:minkowski_law} strictly exceeds the linear bound $1 - K^2(1 - F_e(\cM))$ by the exact gap $2K(K-1)\bigl(1 - \sqrt{F_e(\cM)}\bigr) > 0$.
+\item[(b)] \textbf{Exact all-$K$ lower saturation:} For every $K \ge 2$ and $p \in [0, 1]$, the single-level amplitude-damping channel with Kraus operators $E_0 = \diag(\sqrt{1-p}, 1, \dots, 1)$ and $E_1 = \sqrt{p}\ketbra{2}{1}$ achieves $F_e = ((\sqrt{1-p} + K - 1)/K)^2$ and $F_{\mathrm{wc}} = 1 - p$, saturating the lower endpoint of~\eqref{eq:minkowski_law} with \textbf{exact equality}.
+\item[(c)] \textbf{Exact all-$K$ upper saturation and Pauli reversal:} The $K$-dimensional depolarizing channel saturates the upper endpoint of~\eqref{eq:minkowski_law} identically for every $F_e \in [1/K^2, 1]$, whereas every Pauli/Weyl mixed-unitary channel $\cM(\rho) = \sum_{u,v} p_{u,v} X^u Z^v \rho (X^u Z^v)^\dagger$ satisfies the reversed inequality $F_{\mathrm{wc}}(\cM) \ge F_e(\cM)$ ($\varepsilon_{\mathrm{wc}} \le \varepsilon_e$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix any unit vector $\ket{\psi_1} \in \CC^K$, extend it to an orthonormal basis $\{\ket{\psi_1},\dots,\ket{\psi_K}\}$ of $\CC^K$, and let $\cM(\rho) = \sum_{j=1}^r M_j \rho M_j^\dagger$ be any Kraus representation.
+Define $a_j := \lvert \bra{\psi_1}M_j\ket{\psi_1}\rvert$ and $b_j := \sum_{m=2}^K \lvert \bra{\psi_m}M_j\ket{\psi_m}\rvert$.
+By the triangle inequality, $\lvert \Tr(M_j)\rvert \le a_j + b_j$, so Minkowski's $L^2$ inequality over $j = 1,\dots,r$ (\code{minkowski_l2_list_squared}) gives
+\[
+K\sqrt{F_e(\cM)} = \sqrt{\sum_{j=1}^r \lvert \Tr(M_j)\rvert^2} \;\le\; \sqrt{\sum_{j=1}^r a_j^2} + \sqrt{\sum_{j=1}^r b_j^2}.
+\]
+Now note that $\sum_{j=1}^r a_j^2 = \sum_{j=1}^r \lvert \bra{\psi_1}M_j\ket{\psi_1}\rvert^2 = \bra{\psi_1}\cM(\ketbra{\psi_1}{\psi_1})\ket{\psi_1}$, while by Minkowski's inequality across $m = 2,\dots,K$ and trace preservation ($\sum_j \lvert\bra{\psi_m}M_j\ket{\psi_m}\rvert^2 \le \bra{\psi_m}(\sum_j M_j^\dagger M_j)\ket{\psi_m} = 1$),
+\[
+\sqrt{\sum_{j=1}^r b_j^2} \;\le\; \sum_{m=2}^K \sqrt{\sum_{j=1}^r \lvert\bra{\psi_m}M_j\ket{\psi_m}\rvert^2} \;\le\; K - 1.
+\]
+Therefore $\sqrt{\bra{\psi_1}\cM(\ketbra{\psi_1}{\psi_1})\ket{\psi_1}} \ge (K\sqrt{F_e(\cM)} - (K - 1))_+$ for every unit vector $\ket{\psi_1}$, proving the lower inequality in~\eqref{eq:minkowski_law}.
+The upper inequality is immediate from $F_{\mathrm{wc}} \le F_{\mathrm{avg}} = \frac{K F_e + 1}{K + 1}$~\cite{Horodecki1999}.
+Part~(a) follows from the exact identity $(K s - (K-1))^2 - (1 - K^2(1-s^2)) = 2K(K-1)(1 - s)$ (\code{minkowski_l2_strict_improvement_over_linear}).
+Parts~(b) and (c) follow directly from $\Tr(E_0) = \sqrt{1-p} + K - 1$, $\Tr(E_1) = 0$, $\bra{1}\cM(\ketbra{1}{1})\ket{1} = 1 - p$ (\code{single_level_ad_exact_lower_saturation}), and $\bra{\psi}\cM(\ketbra{\psi}{\psi})\ket{\psi} \ge p_{0,0} = F_e(\cM)$ for Weyl channels.
+\end{proof}
+
+\section{Catalytic No-Go and Reference-Frame-Assisted \texorpdfstring{$U(1)$}{U(1)}-Covariant QEC}
+\label{sec:catalysis}
+
+Clock and reference-frame schemes~\cite{WoodsAlhambra2020} attach a protected auxiliary register $\cH_R$ with Hermitian charge $T_R$ ($\Delta T_R := \lambda_{\max}(T_R) - \lambda_{\min}(T_R) > 0$) to the code system $\cH_S = \bigotimes_{i=1}^n \cH_i$, demanding joint $U(1)$-covariance $(T_S + T_R) V = V T_L + c V$ for $V : \CC^K \to \cH_S \otimes \cH_R$ while erasure acts solely on $\cH_S$ (leaving $\cH_R$ intact).
+Let $\sigma_{R,x} := \Tr_S(\ketbra{x_L}{x_L})$ ($x \in \{0,1\}$) be the reduced reference-frame states of the extremal logical eigenstates $\ket{0_L}, \ket{1_L}$, and define the \textbf{reference-frame disturbance}
+\[
+\delta_{\mathrm{ref}} \;:=\; \frac{1}{2}\norm{\sigma_{R,1} - \sigma_{R,0}}_1 \;\in\; [0, 1].
+\]
+
+\begin{theorem}[Exact Catalysis No-Go and All-$(M,m)$ Reference-Frame Disturbance Saturation]
+\label{thm:catalysis}
+For any jointly $U(1)$-covariant code $V : \CC^K \to (\bigotimes_{i=1}^n \cH_i) \otimes \cH_R$ subject to single-subsystem erasure on $\cH_S$ with probabilities $p_i > 0$ ($\sum_{i=1}^n p_i = 1$), define
+\begin{equation}
+\label{eq:eta_ref}
+\eta_{\mathrm{ref}} \;:=\; \frac{(\Delta T_L - \Delta T_R\,\delta_{\mathrm{ref}})_+}{\sqrt{\sum_{i=1}^n (\Delta T_i)^2 / p_i}}.
+\end{equation}
+Then:
+\begin{enumerate}
+\item[(a)] \textbf{Universal reference-assisted floor:}
+\begin{equation}
+\label{eq:ref_floor}
+1 - F_{e,\mathrm{ext}}^* \;\ge\; \frac{1 - \sqrt{1 - \eta_{\mathrm{ref}}^2}}{2}.
+\end{equation}
+\item[(b)] \textbf{Exact catalysis no-go:} If the reference register is used purely catalytically ($\sigma_{R,1} = \sigma_{R,0}$, so $\delta_{\mathrm{ref}} = 0$), even with arbitrary reference dimension, coherence, and system--reference entanglement, then $\eta_{\mathrm{ref}} = \eta$ and~\eqref{eq:ref_floor} reproduces~\eqref{eq:ek_universal} with \textbf{zero improvement}.
+\item[(c)] \textbf{Exact all-$(M, m)$ saturation at $F_e^* = 1$:} Exact single-subsystem erasure correction ($F_{e,\mathrm{ext}}^* = 1$) requires $\delta_{\mathrm{ref}} \ge \frac{\Delta T_L}{\Delta T_R}$. For every integer $M \ge 4$ and $2 \le m \le M - 2$, this threshold is saturated with \textbf{exact equality} $\delta_{\mathrm{ref}} = \frac{m}{M}$ and $F_e^* = 1$ on $n = 2M$ physical qubits plus a $2$-level reference register ($\Delta T_R = M$, eigenvalues $\{0, M\}$) by the Dicke-superposition code
+\begin{equation}
+\label{eq:dicke_ref_code}
+\ket{0_L} = \ket{D_M^{2M}}_S\ket{0}_R,
+\qquad
+\ket{1_L} = \sqrt{1 - \frac{m}{M}}\,\ket{D_{M+m}^{2M}}_S\ket{0}_R + \sqrt{\frac{m}{M}}\,\ket{D_m^{2M}}_S\ket{M}_R,
+\end{equation}
+while the boundary $m = M$ is saturated identically at $\delta_{\mathrm{ref}} = 1$ by the $4$-qubit constant-weight erasure code $\ket{0_L} = \frac{1}{\sqrt{2}}(\ket{0011}+\ket{1100})_S\ket{0}_R$, $\ket{1_L} = \frac{1}{\sqrt{2}}(\ket{0101}+\ket{1010})_S\ket{M}_R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Parts (a) and (b).}
+From $(T_S + T_R)\ket{x_L} = (\lambda_x + c)\ket{x_L}$ we have
+\[
+\sum_{i=1}^n \delta_i = \Tr\bigl(T_S(\rho_{S,1} - \rho_{S,0})\bigr) = \Delta T_L - \Tr\bigl(T_R(\sigma_{R,1} - \sigma_{R,0})\bigr).
+\]
+Since shifting $T_R$ by a constant does not change $\Tr(T_R(\sigma_{R,1} - \sigma_{R,0}))$, replacing $T_R$ by $T_R - \frac{\lambda_{\max}(T_R)+\lambda_{\min}(T_R)}{2}I_R$ (operator norm $\frac{\Delta T_R}{2}$) gives by H\"older's inequality
+\[
+\bigl\lvert \Tr\bigl(T_R(\sigma_{R,1} - \sigma_{R,0})\bigr)\bigr\rvert \;\le\; \frac{\Delta T_R}{2}\,\norm{\sigma_{R,1} - \sigma_{R,0}}_1 = \Delta T_R\,\delta_{\mathrm{ref}}.
+\]
+Hence $\sum_{i=1}^n \delta_i \ge (\Delta T_L - \Delta T_R\,\delta_{\mathrm{ref}})_+$.
+Repeating the proof of Theorem~\ref{thm:eastin_knill}(a) verbatim with $\Delta T_L$ replaced by $(\Delta T_L - \Delta T_R\,\delta_{\mathrm{ref}})_+$ yields~\eqref{eq:ref_floor}; setting $\delta_{\mathrm{ref}} = 0$ proves Part~(b) (\code{catalytic_no_go_and_disturbance_reduction}).
+
+\textbf{Part (c).}
+Setting $F_{e,\mathrm{ext}}^* = 1$ in~\eqref{eq:ref_floor} forces $\eta_{\mathrm{ref}} = 0$, i.e., $\delta_{\mathrm{ref}} \ge \Delta T_L/\Delta T_R$ (\code{reference_assisted_exact_qec_threshold}).
+For~\eqref{eq:dicke_ref_code}, check total $U(1)$ charge: $\ket{0_L}$ has charge $M + 0 = M$, while both branches of $\ket{1_L}$ have identical charge $(M + m) + 0 = m + M = M + m$, so $\Delta T_L = m$ and $\Delta T_R = M$.
+Tracing out $\cH_S$ yields $\sigma_{R,0} = \ketbra{0}{0}_R$ and $\sigma_{R,1} = (1 - \frac{m}{M})\ketbra{0}{0}_R + \frac{m}{M}\ketbra{M}{M}_R$, so $\delta_{\mathrm{ref}} = \frac{m}{M} = \frac{\Delta T_L}{\Delta T_R}$ identically.
+For exact single-qubit erasure correction on any site $i \in \{1,\dots,2M\}$ (recall the erasure leaves $\cH_R$ untouched, so the complementary channel outputs qubit $i$ alone), check the Knill--Laflamme conditions~\cite{KnillLaflamme1997} on $\rho_{xy}^{(i)} := \Tr_{\bar{i}, R}(\ketbra{x_L}{y_L})$:
+\begin{itemize}
+\item $\rho_{00}^{(i)} = \Tr_{\bar{i}}(\ketbra{D_M^{2M}}{D_M^{2M}}) = \frac{1}{2}I_2$;
+\item $\rho_{11}^{(i)} = (1 - \frac{m}{M})\Tr_{\bar{i}}(\ketbra{D_{M+m}^{2M}}{D_{M+m}^{2M}}) + \frac{m}{M}\Tr_{\bar{i}}(\ketbra{D_m^{2M}}{D_m^{2M}})$, whose $\ketbra{1}{1}$ weight is
+\[
+\left(1 - \frac{m}{M}\right)\frac{M+m}{2M} + \frac{m}{M}\cdot\frac{m}{2M} = \frac{(M-m)(M+m) + m^2}{2M^2} = \frac{M^2}{2M^2} = \frac{1}{2}
+\]
+(\code{dicke_reference_code_marginal_invariance}), while $\ket{0}_R \perp \ket{M}_R$ kills cross-branch terms and Hamming separation $\ge 2$ within each Dicke state kills off-diagonal entries, so $\rho_{11}^{(i)} = \frac{1}{2}I_2$;
+\item $\rho_{01}^{(i)} = \sqrt{1 - \frac{m}{M}}\,\Tr_{\bar{i}}(\ketbra{D_M^{2M}}{D_{M+m}^{2M}}) = 0$ identically because $m \ge 2$ guarantees Hamming distance $\ge 2$ between every basis string of $\ket{D_M^{2M}}$ and $\ket{D_{M+m}^{2M}}$.
+\end{itemize}
+Thus $\Tr_{\bar{i}, R}(\ketbra{x_L}{y_L}) = \delta_{xy}\frac{I_2}{2}$ for every $i$, so $F_e^* = 1$ identically.
+At $m = M$, the $4$-qubit constant-weight code has $\sigma_{R,0} = \ketbra{0}{0}_R$, $\sigma_{R,1} = \ketbra{M}{M}_R$ ($\delta_{\mathrm{ref}} = 1 = M/M$), uniform single-qubit marginals $\frac{I_2}{2}$, and Hamming separation $\ge 2$ between $\{0011, 1100\}$ and $\{0101, 1010\}$, yielding $F_e^* = 1$ (\code{four_qubit_constant_weight_exact_saturation}).
+\end{proof}
+
+\section{Scope Boundary, Formal Verification, and Discussion}
+\label{sec:discussion}
+
+\paragraph{Honest scope boundary.}
+Three clear boundaries delineate the scope of our results:
+(i) In Theorem~\ref{thm:eastin_knill}(b), the global optimality of the $n = 3, m = 1$ $\ZZ_3$-twisted code ($F_e^* = \frac{2+\sqrt{3}}{4}$) is proved rigorously over all \emph{balanced} covariant codes; extending the convexity argument to unconstrained (unbalanced) $n = 3$ amplitude profiles remains open.
+(ii) In Theorem~\ref{thm:lncy}(c), our B\'eny--Oreshkov dual upper bound proves exact optimality of the leading $\frac{5}{4}\gamma^2$ term ($1 - F_e^*(\mathrm{LNCY}_\gamma) = \frac{5}{4}\gamma^2 + O(\gamma^3)$), whereas $\cR_{\mathrm{LNCY}}$ achieves $\frac{5}{4}\gamma^2 - \frac{1}{16}\gamma^4 + O(\gamma^5)$ and can differ from the global SDP optimum at $O(\gamma^4)$ for finite $\gamma$.
+(iii) Our standalone Lean~4.36.0 formalization certifies all $26$ algebraic, combinatorial, Cauchy--Schwarz/Minkowski list-level, and sum-of-squares certificates in exact integer arithmetic (zero Mathlib, zero \texttt{sorry}, core axioms only), while finite-dimensional Hilbert-space partial traces, Kraus completeness, and analytic series expansions are independently verified in exact rational/algebraic arithmetic by our AST-audited zero-float SymPy suite (\code{scripts/verify_covariant_qec_geometry.py}); full operator-algebraic formalization of sandwiched R\'enyi-$2$ data processing~\cite{FrankLieb2013,Beigi2013} and B\'eny--Oreshkov duality~\cite{BenyOreshkov2010} in Lean remains an attractive target for future Mathlib-based work.
+
+\paragraph{Machine-checked verification.}
+All formal and symbolic artifacts are archived publicly at \url{https://github.com/lluiseriksson/covariant-qec-geometry}:
+\begin{itemize}
+\item \code{lean/CovariantQECGeometry.lean} and \code{lean/AuditAxioms.lean}: $26/26$ exported theorems built in Lean~4.36.0 with \code{-DwarningAsError=true}, zero \texttt{sorry}, and standard axioms only (\code{propext}, \code{Classical.choice}, \code{Quot.sound});
+\item Exact SymPy script \code{scripts/verify_covariant_qec_geometry.py} and test suite \code{tests/test_covariant_qec_geometry.py}: $6/6$ pytest tests passing an AST zero-float audit (\code{ZERO_FLOAT_AST_CLEAN}) and verifying Theorems~\ref{thm:eastin_knill}--\ref{thm:catalysis} symbolically.
+\end{itemize}
+
+\paragraph{AI assistance disclosure.}
+In accordance with AIRR transparency standards, portions of the algebraic exploration, symbolic verification scripts, Lean~4 proof engineering, and manuscript drafting were carried out with the assistance of Google Antigravity, with all mathematical claims, proofs, citations, and verification artifacts independently audited and verified by the author.
+
+\begin{thebibliography}{99}
+
+\bibitem{EastinKnill2009}
+B.~Eastin and E.~Knill,
+\emph{Restrictions on Transversal Encoded Quantum Gate Sets},
+Phys.\ Rev.\ Lett.\ \textbf{102}, 110502 (2009).
+
+\bibitem{Faist2020}
+P.~Faist, S.~Nezami, V.~V.~Albert, G.~Salton, F.~Pastawski, P.~Hayden, and J.~Preskill,
+\emph{Continuous Symmetries and Approximate Quantum Error Correction},
+Phys.\ Rev.\ X \textbf{10}, 041018 (2020).
+
+\bibitem{WoodsAlhambra2020}
+M.~P.~Woods and \'A.~M.~Alhambra,
+\emph{Continuous groups of transversal gates for quantum error correcting codes from finite clock reference frames},
+Quantum \textbf{4}, 245 (2020).
+
+\bibitem{KubicaDD2021}
+A.~Kubica and R.~Demkowicz-Dobrza\'nski,
+\emph{Using Quantum Metrological Bounds in Quantum Error Correction: A Simple Proof of the Approximate Eastin--Knill Theorem},
+Phys.\ Rev.\ Lett.\ \textbf{126}, 150503 (2021).
+
+\bibitem{ZhouLiuJiang2021}
+S.~Zhou, Z.-W.~Liu, and L.~Jiang,
+\emph{New Perspectives on Covariant Quantum Error Correction},
+Quantum \textbf{5}, 521 (2021).
+
+\bibitem{LiuZhou2023}
+Z.-W.~Liu and S.~Zhou,
+\emph{Approximate Symmetries and Quantum Error Correction},
+npj Quantum Inf.\ \textbf{9}, 119 (2023).
+
+\bibitem{KnillLaflamme1997}
+E.~Knill and R.~Laflamme,
+\emph{Theory of quantum error-correcting codes},
+Phys.\ Rev.\ A \textbf{55}, 900--911 (1997).
+
+\bibitem{Leung1997}
+D.~W.~Leung, M.~A.~Nielsen, I.~L.~Chuang, and Y.~Yamamoto,
+\emph{Approximate quantum error correction can lead to better codes},
+Phys.\ Rev.\ A \textbf{56}, 2567--2573 (1997).
+
+\bibitem{Schumacher1996}
+B.~Schumacher,
+\emph{Sending entanglement through noisy quantum channels},
+Phys.\ Rev.\ A \textbf{54}, 2614--2628 (1996).
+
+\bibitem{Uhlmann1976}
+A.~Uhlmann,
+\emph{The ``transition probability'' in the state space of a $*$-algebra},
+Rep.\ Math.\ Phys.\ \textbf{9}, 273--279 (1976).
+
+\bibitem{Petz1986}
+D.~Petz,
+\emph{Sufficient subalgebras and the relative entropy of states of a von Neumann algebra},
+Commun.\ Math.\ Phys.\ \textbf{105}, 123--131 (1986).
+
+\bibitem{Horodecki1999}
+M.~Horodecki, P.~Horodecki, and R.~Horodecki,
+\emph{General teleportation channel, singlet fraction, and quasidistillation},
+Phys.\ Rev.\ A \textbf{60}, 1888--1898 (1999).
+
+\bibitem{BarnumKnill2002}
+H.~Barnum and E.~Knill,
+\emph{Reversing quantum dynamics with near-optimal quantum and classical fidelity},
+J.\ Math.\ Phys.\ \textbf{43}, 2097--2106 (2002).
+
+\bibitem{BenyOreshkov2010}
+C.~B\'eny and O.~Oreshkov,
+\emph{General Conditions for Approximate Quantum Error Correction and Near-Optimal Recovery Channels},
+Phys.\ Rev.\ Lett.\ \textbf{104}, 120501 (2010).
+
+\bibitem{NgMandayam2010}
+H.~K.~Ng and P.~Mandayam,
+\emph{Simple approach to approximate quantum error correction based on the transpose channel},
+Phys.\ Rev.\ A \textbf{81}, 062342 (2010).
+
+\bibitem{MullerLennert2013}
+M.~M\"uller-Lennert, F.~Dupuis, O.~Szehr, S.~Fehr, and M.~Tomamichel,
+\emph{On quantum R\'enyi entropies: A new generalization and some properties},
+J.\ Math.\ Phys.\ \textbf{54}, 122203 (2013).
+
+\bibitem{FrankLieb2013}
+R.~L.~Frank and E.~H.~Lieb,
+\emph{Monotonicity of a relative R\'enyi entropy},
+J.\ Math.\ Phys.\ \textbf{54}, 122201 (2013).
+
+\bibitem{Beigi2013}
+S.~Beigi,
+\emph{Sandwiched R\'enyi divergence satisfies data processing inequality},
+J.\ Math.\ Phys.\ \textbf{54}, 122202 (2013).
+
+\end{thebibliography}
+
+\end{document}
