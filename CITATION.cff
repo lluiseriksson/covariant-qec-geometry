@@ -1,13 +1,13 @@
 cff-version: 1.2.0
-message: "If you cite this work, please use the metadata below."
+title: "Exact Covariant Quantum Error-Correction and Approximate Knill-Laflamme Geometry"
+message: "If you use this software or formalization, please cite this work."
 type: software
-title: "Exact Covariant Quantum Error-Correction and Approximate Knill-Laflamme Geometry: Non-Asymptotic Eastin-Knill Floors, Catalan-Orbit U(1) Codes, Finite-K Barnum-Knill Petz Sharpening, Exact LNCY Amplitude-Damping Separation, Minkowski Worst-Case Laws, and Reference-Frame Catalysis Trade-Offs"
 authors:
-  - family-names: "Eriksson"
-    given-names: "Lluis"
+  - given-names: Lluis
+    family-names: Eriksson
     affiliation: "Independent Researcher, Östersund, Sweden"
-    email: "editor@airr.science"
-date-released: 2026-12-07
-version: "v1.0.0"
+    email: editor@airr.science
 repository-code: "https://github.com/lluiseriksson/covariant-qec-geometry"
 license: MIT
+version: "1.0.1"
+date-released: "2026-12-07"
